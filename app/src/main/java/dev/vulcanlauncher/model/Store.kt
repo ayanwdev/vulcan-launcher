@@ -22,7 +22,7 @@ fun dockIndex(page: Int) = -1 - page
  * One thing placed on a home page, the dock or inside a folder: an app (pkg/cls/user), a widget (widgetId), a pinned
  * shortcut (pkg + shortcutId), a launcher action (action), an activity shortcut (pkg/cls + action "activity"), the
  * clock (action "clock") or a folder (children). A widget's children are the other widgets stacked with it. [w] and [h]
- * are in grid cells, except a Now page widget card's [h]: its height in NOW_CARD_STEPs, 1 for the widget's own.
+ * are in grid cells.
  */
 /** [Item.action] of an imported widget's spot. */
 const val WIDGET_SLOT = "widgetSlot"
@@ -153,8 +153,8 @@ class Decoded<T>(val value: T?, val dropped: List<String> = emptyList(), val rep
  * move to the first free one. A page is held within ±[MAX_CELL]. Children too, and a folder left with none is null.
  */
 fun wellFormed(i: Item): Item? {
-    // Drop legacy v0.35 Vulcan Card items cleanly on upgrade or backup restore.
-    if (i.action == "card") return null
+    // Drop legacy v0.35 Vulcan Card items and the removed Now page action cleanly on upgrade or backup restore.
+    if (i.action == "card" || i.action == "now") return null
     val kids = i.children.mapNotNull(::wellFormed)
     if (i.folder && kids.isEmpty()) return null
     val off = i.x !in 0..MAX_CELL || i.y !in 0..MAX_CELL || i.w < 1 || i.h < 1
@@ -164,6 +164,7 @@ fun wellFormed(i: Item): Item? {
         y = if (off) MAX_CELL else i.y,
         w = i.w.coerceIn(1, MAX_CELL),
         h = i.h.coerceIn(1, MAX_CELL),
+        swipe = if (i.swipe == "now") "" else i.swipe,
         children = kids,
     )
 }
@@ -652,17 +653,12 @@ class Store(private val context: Context) {
             else annotated
         }
         val items = stored.items.map(::annotateWidget)
-        // A backup keeps the launch counts where they always were, in data, and notes each Now widget card's provider
-        // so a restore onto another phone can tell its own widget IDs from foreign ones.
+        // A backup keeps the launch counts where they always were, in data.
         val data =
             (data.all
                     .filterKeys { it !in PASSING_STATE && it !in LEGACY_CARD_DATA_KEYS }
-                    .mapValues { (k, v) ->
-                        val raw = v.toString()
-                        if (k == "nowCustom")
-                            runCatching { itemsToJson(itemsFromJson(raw).map(::annotateWidget)) }.getOrDefault(raw)
-                        else raw
-                    } + listOfNotNull(usage.getString("launches", null)?.let { "launches" to it }))
+                    .mapValues { (_, v) -> v.toString() } +
+                    listOfNotNull(usage.getString("launches", null)?.let { "launches" to it }))
                 .toSortedMap()
         return readableBackup(
                 looks,
@@ -804,20 +800,22 @@ val PASSING_STATE =
         "welcomeImport",
         "pendingWidget",
         "pendingSlot",
-        "widgetToNow",
         RESTORING_WIDGETS,
         REPIN_SHORTCUTS,
     )
 
-/** Legacy v0.35 Vulcan Card keys ignored on export and restore now that Cards live in a separate app. */
-private val LEGACY_CARD_DATA_KEYS = setOf("cards", "cardParams", "cardState")
+/**
+ * Legacy keys ignored on export and restore: v0.35's Vulcan Cards (now a separate app), and the removed Now page's
+ * cards, order and widget picker flag.
+ */
+private val LEGACY_CARD_DATA_KEYS = setOf("cards", "cardParams", "cardState", "nowCustom", "nowOrder", "widgetToNow")
 
 /** data keys whose stored string value is JSON (not plain user text like allTabName). */
-private val JSON_DATA_KEYS = setOf("hidden", "favourites", "groups", "custom", "launches", "drawerOrder", "nowCustom")
+private val JSON_DATA_KEYS = setOf("hidden", "favourites", "groups", "custom", "launches", "drawerOrder")
 
 /** data keys read with getBoolean, which throws on text: on every start, for a hand-edited "hideWorkTab": "on". */
 val DATA_FLAGS =
-    setOf(WELCOME, WELCOME_IMPORT, RESTORING_WIDGETS, REPIN_SHORTCUTS, ALL_HIDDEN, WORK_HIDDEN, "widgetToNow")
+    setOf(WELCOME, WELCOME_IMPORT, RESTORING_WIDGETS, REPIN_SHORTCUTS, ALL_HIDDEN, WORK_HIDDEN)
 
 /** data keys read with getInt, which throws on text too. */
 val DATA_INTS = setOf(WORK_AT)
@@ -1062,7 +1060,12 @@ fun choiceOf(key: String) = LOOKS_BY_KEY[key] ?: PAGE_CHOICES.firstOrNull { it.k
 
 /** Normalizes legacy setting values before [Choice.accepts] (e.g. pre-0.33 `folderNames` "on" → "bottom"). */
 fun normalizeSettingValue(key: String, value: String): String =
-    if (key == "folderNames" && value == "on") "bottom" else value
+    when {
+        key == "folderNames" && value == "on" -> "bottom"
+        // The Now page is gone: an older backup had it on a gesture or the home button.
+        value == "now" && (key == "homeButton" || key in GESTURE_KEYS) -> "none"
+        else -> value
+    }
 
 /**
  * The preference files a format 1 backup restores to, and the "key=value" settings left out: its settings are held to

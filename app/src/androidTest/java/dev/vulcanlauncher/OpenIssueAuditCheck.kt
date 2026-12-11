@@ -157,8 +157,6 @@ class OpenIssueAuditCheck(private val t: Instrumentation, cases: String = "") {
             t.targetContext.getSharedPreferences("looks", 0).edit().clear().commit()
             t.targetContext.getSharedPreferences("data", 0).edit().clear().commit()
             (mapOf(
-                    "nowPage" to "off",
-                    "searchBar" to "off",
                     "frequent" to "off",
                     "drawerStyle" to "grid",
                     "nightMode" to "off",
@@ -231,10 +229,9 @@ class OpenIssueAuditCheck(private val t: Instrumentation, cases: String = "") {
             case("#34") {
                 for ((name, prefs) in
                     listOf(
-                        "no-search" to arrayOf("searchBar" to "off"),
-                        "default-search" to arrayOf("searchBar" to "dockBelow"),
+                        "default" to arrayOf<Pair<String, String>>(),
                         "no-dock" to arrayOf("dock" to "off"),
-                        "system-theme" to arrayOf("accent" to "system", "searchBar" to "dockBelow"),
+                        "system-theme" to arrayOf("accent" to "system"),
                     )) {
                     setup(*prefs)
                     val r = bounds(a.workspace)

@@ -165,7 +165,7 @@ class HomeRoot(private val a: MainActivity) : FrameLayout(a) {
     private var lastExclW = -1
     private var lastExclH = -1
 
-    // While home shows as it is, an edge swipe is home's (a page turn, the Now page), not Back (#127). Anything open
+    // While home shows as it is, an edge swipe is home's (a page turn), not Back (#127). Anything open
     // over it clears the rect, so Back works there. Not the default home, the system caps the rect at 200 dp per edge:
     // a band centred on the screen. Set only on change, so zero allocations or getter calls on steady frames.
     private val exclude =

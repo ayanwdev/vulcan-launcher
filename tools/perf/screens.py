@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Frame stats for every Vulcan screen and gesture: home, drawer (scroll, tabs, search), folder, menus, Now page,
+# Frame stats for every Vulcan screen and gesture: home, drawer (scroll, tabs, search), folder, menus,
 # app launch and return, Settings open time and every Settings page (opened, scrolled, closed).
 # Usage: ANDROID_SERIAL=<serial> tools/perf/screens.py <label>     -> .local/perf/<label>-screens.txt
 # Changes nothing: taps only page titles in Settings (checked against the page's title) and leaves with Back.
@@ -89,14 +89,13 @@ measure("drawer search typing", drawer_search)
 measure("folder open + close x3", x3(lambda: (tap(972, 1665, 1.2), key("BACK", 1.0))))
 measure("home long-press menu x3", x3(lambda: (hold(540, 800, 1.2), key("BACK", 1.0))))
 measure("app icon long-press x3", x3(lambda: (hold(108, 1947, 1.2), key("BACK", 1.0))))
-measure("Now page in + out x3", x3(lambda: (swipe(200, 1200, 950, 1200, 240, 1.2), swipe(950, 1200, 200, 1200, 240, 1.2))))
 measure("page swipe left x3 (edge)", x3(lambda: swipe(950, 1200, 200, 1200, 240, 1.2)))
 measure("app launch + return x3", x3(lambda: (tap(108, 1947, 2.5), key("HOME", 2.0))))
 home()
 
 # --- Settings -----------------------------------------------------------------------------------------------------
 PAGES = [("Home screen", ["Dock"]), ("App drawer", ["Tabs", "Folders"]), ("Folders", []), ("Search", []),
-         ("Gestures & inputs", []), ("Now page", []), ("Notification badges", []), ("Look & feel", ["Custom colors"]),
+         ("Gestures & inputs", []), ("Notification badges", []), ("Look & feel", ["Custom colors"]),
          ("Backup & restore", []), ("Permissions", []), ("Contributors", [])]
 sh("logcat -c")
 hold(540, 800, 1.2)

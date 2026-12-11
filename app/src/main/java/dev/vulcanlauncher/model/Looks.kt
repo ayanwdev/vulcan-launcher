@@ -54,8 +54,8 @@ enum class Reload {
     REBUILD,
 }
 
-/** Read at build time: the swipe-up drawer pull and the swipe-right Now page pull are wired only when chosen. */
-private val GESTURES_BUILT = setOf("g_swipeUp", "g_swipeRight")
+/** Read at build time: the swipe-up drawer pull is wired only when chosen. */
+private val GESTURES_BUILT = setOf("g_swipeUp")
 
 /**
  * Stored value [v] of this setting as a number: its default when unset or not a number, and held within the setting's
@@ -196,7 +196,6 @@ const val FOLDERS = "Folders"
 const val LOOK = "Look & feel"
 const val BADGES = "Notification badges"
 const val GESTURES = "Gestures & inputs"
-const val NOW = "Now page"
 const val SEARCH_GROUP = "Search"
 /**
  * App drawer's own pages: each shows its groups and keeps the settings that shape them (SettingsUi.tabsPage,
@@ -214,7 +213,6 @@ val GROUP_TITLES =
         LOOK to R.string.group_look,
         BADGES to R.string.group_badges,
         GESTURES to R.string.group_gestures,
-        NOW to R.string.group_now,
         SEARCH_GROUP to R.string.group_search,
         TABS_GROUP to R.string.group_tabs,
         DRAWER_FOLDERS to R.string.group_drawer_folders,
@@ -308,59 +306,7 @@ val LOOKS =
             listOf("on", "off", "reverse"),
             listOf(R.string.wallpaperScroll_on, R.string.wallpaperScroll_off, R.string.wallpaperScroll_reverse),
         ),
-        Choice(
-            HOME,
-            "searchBar",
-            R.string.set_searchBar,
-            "dockBelow",
-            listOf("off", "top", "bottom", "dockAbove", "dockBelow"),
-            listOf(
-                R.string.searchBar_off,
-                R.string.searchBar_top,
-                R.string.searchBar_bottom,
-                R.string.searchBar_dockabove,
-                R.string.searchBar_dockbelow,
-            ),
-        ),
-        Choice(
-            HOME,
-            "searchStyle",
-            R.string.set_searchStyle,
-            "pill",
-            listOf("rect", "rounded", "pill"),
-            listOf(R.string.searchStyle_rect, R.string.searchStyle_rounded, R.string.searchStyle_pill),
-        ),
-        color(HOME, "searchColor", R.string.set_searchColor, "system", themed = true),
-        // The clock item (long-press home → Clock). "style": a big clock with the Appliance look, the date alone
-        // otherwise.
-        Choice(
-            HOME,
-            "glanceStyle",
-            R.string.set_glanceStyle,
-            "style",
-            listOf("style", "clock", "date"),
-            listOf(R.string.glanceStyle_theme, R.string.glanceStyle_clock, R.string.glanceStyle_date),
-        ),
         onOff(HOME, "lockLayout", R.string.set_lockLayout, false),
-        onOff(HOME, "widgetOverlap", R.string.set_widgetOverlap, false),
-        // 0: the widget keeps its own corners.
-        Choice(
-            HOME,
-            "widgetRadius",
-            R.string.set_widgetRadius,
-            "0",
-            range(0, 32, 4),
-            shown = range(0, 32, 4).map { "$it dp" },
-        ),
-        // Android's own padding around each widget, scaled as Lawnchair does: 0% for edge to edge (#121).
-        Choice(
-            HOME,
-            "widgetPadding",
-            R.string.set_widgetPadding,
-            "100",
-            range(0, 200, 25),
-            shown = range(0, 200, 25).map { "$it%" },
-        ),
         onOff(HOME, "autoAdd", R.string.set_autoAdd, false),
         onOff(HOME, "hideClock", R.string.set_hideClock, false, R.string.set_hideClock_info),
         Choice(
@@ -646,12 +592,6 @@ val LOOKS =
             listOf(R.string.badgeSize_small, R.string.badgeSize_medium, R.string.badgeSize_large),
         ),
         color(BADGES, "badgeColor", R.string.set_badgeColor, "#E53935"),
-        onOff(NOW, "nowPage", R.string.set_nowPage, true, R.string.set_nowPage_info),
-        onOff(NOW, "nowClock", R.string.set_nowClock, true),
-        onOff(NOW, "nowMedia", R.string.set_nowMedia, true, R.string.set_nowMedia_info),
-        onOff(NOW, "nowCalendar", R.string.set_nowCalendar, false, R.string.set_nowCalendar_info),
-        onOff(NOW, "nowContacts", R.string.set_nowContacts, false, R.string.set_nowContacts_info),
-        onOff(NOW, "nowApps", R.string.set_nowApps, true),
     ) +
         GESTURE_KEYS.indices.map {
             Choice(
@@ -694,17 +634,13 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     listOf(
                         "cols+rows+subgrid+pageMargin",
                         "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow",
-                        "searchBar+searchStyle+searchColor",
+                        "statusBar+darkStatusIcons+hideClock",
                         "@dock",
                     ),
                 R.string.sec_pages_scrolling to
                     listOf("@pages", "@defaultPage", "indicator", "scrollEffect", "wallpaperScroll", "infiniteScroll"),
-                R.string.sec_widgets_status to
-                    listOf(
-                        "widgetRadius+widgetPadding+widgetOverlap",
-                        "glanceStyle",
-                        "statusBar+darkStatusIcons+hideClock",
-                    ),
+                // The At a glance widget's own settings land here. Until they do, the section has nothing to show.
+                R.string.sec_at_a_glance to emptyList(),
                 R.string.sec_behavior_orientation to listOf("autoAdd", "lockLayout", "orientation"),
             ),
         DOCK_GROUP to
@@ -764,12 +700,6 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                 R.string.sec_motion_blur to listOf("launchAnim", "wiggle", "blur"),
                 R.string.sec_popups to listOf("popupShortcuts", "popupNotifications", "undoBar"),
             ),
-        NOW to
-            listOf(
-                R.string.sec_general to listOf("nowPage"),
-                R.string.sec_cards to
-                    listOf("nowClock", "nowMedia", "nowCalendar", "nowContacts", "nowApps", "@nowCards"),
-            ),
         GESTURES to
             listOf(
                 R.string.sec_buttons to listOf("homeButton", "homeFirst"),
@@ -800,11 +730,17 @@ val PRE_NOVA_DEFAULTS =
     mapOf(
         "cols" to "4",
         "pages" to "3",
-        "searchBar" to "off",
         "glance" to "on",
         "dockCols" to "4",
         "drawerStyle" to "housing",
     )
+
+/**
+ * The widget frame had its own settings (radius, padding, overlap). The At a glance widget takes that place, so widgets
+ * keep these fixed values meanwhile: their own corners, Android's padding, and no overlap when placing.
+ */
+const val WIDGET_RADIUS_DP = 0
+const val WIDGET_PADDING_PERCENT = 100
 
 /** Settings in their own SharedPreferences. Changing one rebuilds home (MainActivity.rebuild). */
 class Looks(context: Context) {
@@ -816,6 +752,9 @@ class Looks(context: Context) {
             if (getString("homeButton", null) == "default") edit().putString("homeButton", "defaultpage").apply()
             // folderNames grew from on/off to off/top/bottom; legacy "on" sits at the bottom as before.
             if (getString("folderNames", null) == "on") edit().putString("folderNames", "bottom").apply()
+            // The Now page is gone: a gesture or the home button that opened it now does nothing.
+            val legacyNow = (GESTURE_KEYS + "homeButton").filter { getString(it, null) == "now" }
+            if (legacyNow.isNotEmpty()) edit().apply { legacyNow.forEach { putString(it, "none") } }.apply()
         }
 
     /**

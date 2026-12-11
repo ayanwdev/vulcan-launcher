@@ -31,7 +31,6 @@ import dev.vulcanlauncher.model.HOME
 import dev.vulcanlauncher.model.Item
 import dev.vulcanlauncher.model.LOOK
 import dev.vulcanlauncher.model.LOOKS
-import dev.vulcanlauncher.model.NOW
 import dev.vulcanlauncher.model.PageLayout
 import dev.vulcanlauncher.model.groupsToJson
 import dev.vulcanlauncher.model.labelOrder
@@ -183,7 +182,7 @@ class IssueReproCheck(private val t: Instrumentation, filter: String = "") {
         ui {
             t.targetContext.getSharedPreferences("looks", 0).edit().clear().commit()
             t.targetContext.getSharedPreferences("data", 0).edit().clear().commit()
-            mapOf("nowPage" to "off", "searchBar" to "off", "drawerStyle" to "grid").plus(prefs).forEach { (k, v) ->
+            mapOf("drawerStyle" to "grid").plus(prefs).forEach { (k, v) ->
                 a.looks[k] = v
             }
             a.editLayout(redraw = false) {
@@ -449,13 +448,6 @@ class IssueReproCheck(private val t: Instrumentation, filter: String = "") {
                 clean()
                 ui { a.workspace.snapTo(0, false) }
                 settle()
-                val r = rect(a.workspace)
-                drag(Rect(150, r.centerY(), 150, r.centerY()), Rect(900, r.centerY(), 900, r.centerY()))
-                check(
-                    "#1/now",
-                    a.overlay == null && a.workspace.current == 0,
-                    "Now page disabled: overlay=${a.overlay!=null}, page=${a.workspace.current}",
-                )
                 setup()
                 val f = a.items.first { it.folder }
                 tap(a.views[f]!!)
@@ -779,11 +771,8 @@ class IssueReproCheck(private val t: Instrumentation, filter: String = "") {
                     Locale.setDefault(ru)
                     val c = Configuration(old).apply { setLocale(ru) }
                     @Suppress("DEPRECATION") a.resources.updateConfiguration(c, a.resources.displayMetrics)
-                    val s = settings(NOW)
+                    val s = settings(HOME)
                     @Suppress("DEPRECATION") s.resources.updateConfiguration(c, s.resources.displayMetrics)
-                    ui { s.showPage(NOW, restoring = true) }
-                    settle()
-                    shot("08-russian-now")
                     ui { s.showPage(HOME, focus = "hideClock") }
                     settle()
                     shot("08-russian-home")

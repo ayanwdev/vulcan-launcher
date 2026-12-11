@@ -826,8 +826,7 @@ class DragController(private val a: MainActivity) {
         val (gx, gy) = cell.toGrid(px, py)
         val x = (gx - w / 2f + 0.5f).toInt().coerceIn(0, maxOf(0, cell.cols - w))
         val y = (gy - h / 2f + 0.5f).toInt().coerceIn(0, maxOf(0, cell.rows - h))
-        val overlap = a.looks.on("widgetOverlap") && moving?.isBlock == true
-        if (!overlap && !cell.isFree(x, y, w, h, ignore = moving?.let { a.views[it] })) return null
+        if (!cell.isFree(x, y, w, h, ignore = moving?.let { a.views[it] })) return null
         return Rect(x, y, x + w, y + h)
     }
 

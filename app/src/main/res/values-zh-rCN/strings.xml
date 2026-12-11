@@ -35,26 +35,13 @@
     <string name="wallpaperScroll_on">开启</string>
     <string name="wallpaperScroll_off">关闭</string>
     <string name="wallpaperScroll_reverse">反向</string>
-    <string name="set_searchBar">搜索栏</string>
-    <string name="set_searchStyle">搜索栏形状</string>
-    <string name="searchStyle_rect">矩形</string>
-    <string name="searchStyle_rounded">圆角矩形</string>
-    <string name="searchStyle_pill">胶囊形</string>
-    <string name="set_searchColor">搜索栏颜色</string>
-    <string name="set_glanceStyle">时钟样式</string>
-    <string name="glanceStyle_clock">大时钟和日期</string>
-    <string name="glanceStyle_date">仅日期</string>
-    <string name="glanceStyle_theme">Appliance 主题显示大时钟，其他主题仅显示日期</string>
     <string name="clock">时钟</string>
 
     <string name="set_lockLayout">锁定布局</string>
-    <string name="set_widgetOverlap">放置时允许小组件重叠</string>
     <string name="set_pageMargin">页面边距</string>
     <string name="padding_sides">左右</string>
     <string name="padding_top">顶部</string>
     <string name="padding_bottom">底部</string>
-    <string name="set_widgetRadius">小组件圆角半径</string>
-    <string name="set_widgetPadding">小组件内边距</string>
     <string name="set_autoAdd">将新应用图标添加到主屏幕</string>
     <string name="set_hideClock">隐藏状态栏时钟</string>
     <string name="set_hideClock_info">仅在主屏幕生效。需通过电脑授权一次</string>
@@ -183,23 +170,11 @@
     <string name="badgeSize_medium">中</string>
     <string name="badgeSize_large">大</string>
     <string name="set_badgeColor">颜色</string>
-    <string name="set_nowPage">即时页</string>
-    <string name="set_nowPage_info">关闭后，“即时页”操作将不生效</string>
-    <string name="set_nowClock">日期和时间</string>
-    <string name="set_nowMedia">媒体控制</string>
-    <string name="set_nowMedia_info">需要通知使用权</string>
-    <string name="set_nowCalendar">即将开始的日程</string>
-    <string name="set_nowCalendar_info">需要日历权限</string>
-    <string name="set_nowContacts">收藏的联系人</string>
-    <string name="set_nowContacts_info">需要通讯录权限</string>
-    <string name="set_nowApps">常用应用</string>
     <string name="set_homeButton">主屏幕按钮</string>
     <string name="set_homeFirst">首次按下返回默认页面，再次按下执行操作</string>
     <string name="searchBar_off">关闭</string>
     <string name="searchBar_top">屏幕顶部</string>
     <string name="searchBar_bottom">屏幕底部</string>
-    <string name="searchBar_dockabove">底栏（图标上方）</string>
-    <string name="searchBar_dockbelow">底栏（图标下方）</string>
     <string name="badges_off">关闭</string>
     <string name="badges_dots">圆点</string>
     <string name="badges_numeric">数字角标</string>
@@ -278,7 +253,6 @@
     <string name="shape_octagon">八边形</string>
     <string name="action_none">无操作</string>
     <string name="action_drawer">应用抽屉</string>
-    <string name="action_now">即时页</string>
     <string name="action_notifications">展开通知栏</string>
     <string name="action_quicksettings">展开快捷设置</string>
     <string name="action_togglebar">显示或隐藏状态栏</string>
@@ -330,7 +304,6 @@
     <string name="group_night">夜间模式</string>
     <string name="group_badges">通知角标</string>
     <string name="group_gestures">手势与输入</string>
-    <string name="group_now">即时页</string>
     <string name="action_jump_to_page">跳转至第 %1$d 页</string>
     <string name="action_open_app">打开 %1$s</string>
     <string name="action_app_fallback">应用</string>
@@ -346,7 +319,6 @@
     <string name="cat_look">图标、颜色、夜间模式和动画</string>
     <string name="cat_badges">通知圆点和数字角标</string>
     <string name="cat_gestures">滑动、点按、捏合和主屏幕按钮</string>
-    <string name="cat_now">即时页上的卡片</string>
     <string name="group_search">搜索</string>
     <string name="cat_search">网页、联系人、快捷方式和即时答案</string>
     <string name="panel_style">样式</string>
@@ -514,22 +486,7 @@
     <string name="backup_saved">备份已保存</string>
     <string name="backup_failed">备份失败：%1$s</string>
     <string name="skipped_settings">已跳过设置值不受 Vulcan 支持的选项：%1$s</string>
-    <string name="now_media">媒体</string>
-    <string name="now_notification_access">开启通知使用权</string>
     <string name="now_playing">正在播放</string>
-    <string name="media_previous">上一项</string>
-    <string name="media_pause">暂停</string>
-    <string name="media_play">播放</string>
-    <string name="media_next">下一项</string>
-    <string name="now_upcoming">即将开始</string>
-    <string name="now_allow_calendar">允许访问日历</string>
-    <string name="now_all_day">%1$s 全天</string>
-    <string name="now_favourites">收藏</string>
-    <string name="now_allow_contacts">允许访问通讯录</string>
-    <string name="now_add_card">添加卡片</string>
-    <string name="now_card_apps">应用</string>
-    <string name="now_card_widget">小组件</string>
-    <string name="now_frequent">常用</string>
     <string name="now_now">进行中</string>
     <string name="charging">正在充电 · %1$d%%</string>
     <string name="charged">已充满</string>
@@ -562,9 +519,6 @@
     </plurals>
     <string name="move_apps_move">移到这里</string>
     <string name="move_apps_keep">在两处保留</string>
-    <string name="sec_cards">卡片</string>
-    <string name="sec_general">常规</string>
-    <string name="now_cards_info">没有内容可显示的卡片会自动隐藏。在即时页中长按卡片可移动位置。</string>
     <string name="tab_work">工作资料</string>
     <string name="tab_private">私密</string>
     <string name="private_space">私密空间</string>
@@ -654,7 +608,6 @@
     <string name="theme_wallpaper">壁纸</string>
     <string name="theme_amoled">AMOLED 纯黑</string>
     <string name="theme_yours">自选颜色</string>
-    <string name="color_preview_search">搜索</string>
     <string name="hsv_hue">色相</string>
     <string name="hsv_saturation">饱和度</string>
     <string name="hsv_brightness">亮度</string>
@@ -835,7 +788,6 @@
     <string name="stepper_increase">增大%1$s</string>
     <string name="sec_layout_appearance">布局与外观</string>
     <string name="sec_pages_scrolling">页面与滚动</string>
-    <string name="sec_widgets_status">小组件与状态栏</string>
     <string name="sec_behavior_orientation">行为与屏幕方向</string>
     <string name="sec_dock_behavior">行为</string>
     <string name="sec_drawer_appearance">外观与布局</string>
@@ -850,15 +802,12 @@
     <string name="set_two_line_labels">两行标签</string>
     <string name="set_two_line_labels_info">较长的应用名称分两行显示</string>
     <string name="labels_off_unused">标签关闭时不生效</string>
-    <string name="sheet_home_search_bar">主屏幕搜索栏</string>
-    <string name="search_bar_off_unused">搜索栏关闭时不生效</string>
     <string name="indicator_tap_preview">点按预览切换页面 · 第 %1$d 页，共 3 页</string>
     <string name="indicator_plain_info">等大圆点，当前页亮起</string>
     <string name="indicator_signal_info">以强调色突出当前页圆点</string>
     <string name="indicator_dots_info">当前圆点延伸为胶囊形</string>
     <string name="indicator_line_info">沿细线滑动的短横条</string>
     <string name="indicator_none_info">隐藏页面指示器</string>
-    <string name="sheet_widget_frame">小组件外观</string>
     <string name="status_bar_tap_preview">%1$s · 点按预览测试壁纸效果</string>
     <string name="status_bar_wall_dark">深色壁纸</string>
     <string name="status_bar_wall_light">浅色壁纸</string>
@@ -879,7 +828,6 @@
     <string name="sample_app_maps">地图</string>
     <string name="sample_app_music">音乐</string>
     <string name="sample_app_clock">时钟</string>
-    <string name="sample_clock_date">12 月 7 日，周一</string>
     <string name="sheet_drawer_style">抽屉样式与不透明度</string>
     <string name="sheet_drawer_grid">网格与图标</string>
     <string name="sheet_drawer_search">抽屉搜索</string>
@@ -895,7 +843,6 @@
     <string name="status_bar_show_toggle">显示状态栏</string>
     <string name="status_bar_dark_toggle">深色状态栏图标</string>
     <string name="indicator_hidden_preview">页面指示器已隐藏</string>
-    <string name="widget_frame_summary">圆角 %1$d dp · 内边距 %2$d%%</string>
     <string name="grid_padding_suffix">边距 %1$s</string>
     <string name="color_follows_theme">跟随主题</string>
     <!-- Consolidated Settings rows & sheets (Folders, Notification badges) -->
@@ -988,12 +935,10 @@
     <string name="launchAnim_slideleft_info">从右侧边缘滑入</string>
     <string name="launchAnim_none_info">立即切换，无动画</string>
 
-    <!-- Search, Now page & Gestures consolidated UI -->
+    <!-- Search & Gestures consolidated UI -->
     <string name="sec_on_device">本机</string>
     <string name="sec_web_search">网页搜索</string>
     <string name="search_engine_unused">开启网页搜索以选择搜索引擎</string>
-    <string name="now_page_on_info">从第一页右滑，或将其设为手势操作</string>
-    <string name="now_cards_unused">开启即时页以选择卡片</string>
     <string name="sec_swipes">滑动</string>
     <string name="sec_taps">点按</string>
     <string name="sec_pinch_rotate">捏合与旋转</string>

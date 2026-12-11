@@ -17,25 +17,25 @@ import dev.vulcanlauncher.MainActivity
 import dev.vulcanlauncher.R
 import dev.vulcanlauncher.ui.text
 import java.util.Date
+import java.util.Locale
 
 // The clock: a home item showing the time, date and one line of status (the glance).
 
+/** The locale's pattern for a date skeleton ("EEEEdMMMM" is "Monday, 19 October" in English, "Montag, 19. Oktober"). */
+private fun datePattern(skeleton: String) =
+    android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
+
 /**
  * The clock item's view. Appliance: a large light clock over a printed legend (date · status); otherwise the date over
- * a status line ("glanceStyle" picks either). The big clock grows with the item, like a clock widget. The date or clock
- * opens the calendar or clock; the status line is filled by [Glance.update]. A long-press anywhere on it is the item's
- * own (move, resize, remove).
+ * a status line. The big clock grows with the item, like a clock widget. The date or clock opens the calendar or
+ * clock; the status line is filled by [Glance.update]. A long-press anywhere on it is the item's own (move, resize,
+ * remove).
  */
 fun MainActivity.clockView() =
     LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.BOTTOM
-        val big =
-            when (looks.str("glanceStyle")) {
-                "clock" -> true
-                "date" -> false
-                else -> m3.housing
-            }
+        val big = m3.housing
         tag = big
         val box = this
         val hold = View.OnLongClickListener { box.performLongClick() }

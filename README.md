@@ -22,9 +22,9 @@ Grids, gestures, icon packs, widgets and smart search, with no libraries and no 
 &nbsp;
 <a href="https://github.com/krishnanunnir/vulcan-launcher/releases"><img src="https://img.shields.io/badge/All%20releases-2A2A28?style=for-the-badge&logo=github&logoColor=white" height="44" alt="All Vulcan releases on GitHub"></a>
 
-<img src="docs/screenshots/home.jpg" width="40%" alt="Home screen: a clock widget over a sunset wallpaper, a row of apps with a Media folder, five dock apps and the search bar">
+<img src="docs/screenshots/home.jpg" width="40%" alt="Home screen: a clock widget over a sunset wallpaper, a row of apps with a Media folder, and five dock apps">
 &nbsp;
-<img src="docs/screenshots/settings.jpg" width="40%" alt="Settings: the Vulcan logo and version above home screen, app drawer, folder, search, gesture, Now page and badge options">
+<img src="docs/screenshots/settings.jpg" width="40%" alt="Settings: the Vulcan logo and version above home screen, app drawer, folder, search, gesture and badge options">
 
 </div>
 
@@ -36,7 +36,6 @@ Grids, gestures, icon packs, widgets and smart search, with no libraries and no 
 - **Gestures:** swipe, double-tap, pinch, or swipe and rotate with two fingers to open apps, shortcuts, notifications, the flashlight or the screen lock.
 - **Your look:** icon packs, themed icons, shapes, custom icons and labels, folder previews, app launch animations, night mode on a schedule.
 - **Notification badges:** dots, counts or the notification's own picture on app icons.
-- **Now page:** date, music, upcoming events, favourite contacts and cards of your own.
 - **Import and backups:** bring your home screen, app drawer, gestures and icon shape across from Nova, Lawnchair or Octopi, and back up or share your whole setup.
 - **Private by design:** no internet permission, no ads, no analytics. [What each permission is for](docs/PERMISSIONS.md).
 

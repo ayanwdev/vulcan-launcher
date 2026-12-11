@@ -818,8 +818,7 @@ fun SettingsActivity.colorLinkRow(
                         dev.vulcanlauncher.ui.softInk(
                             if (looks.str("folderColor") == "system") m3.surfaceHigh else looks.color("folderColor"),
                         )
-                    "dockColor",
-                    "searchColor" -> m3.surface
+                    "dockColor" -> m3.surface
                     else -> m3.primary
                 }
             else -> runCatching { Color.parseColor(currentValue) }.getOrDefault(m3.raised)

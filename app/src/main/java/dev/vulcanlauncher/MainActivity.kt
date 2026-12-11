@@ -40,10 +40,7 @@ import dev.vulcanlauncher.home.HomeMenus
 import dev.vulcanlauncher.home.HomeRoot
 import dev.vulcanlauncher.home.Indicator
 import dev.vulcanlauncher.home.Lifetime
-import dev.vulcanlauncher.home.NowAhead
-import dev.vulcanlauncher.home.NowPanel
 import dev.vulcanlauncher.home.OverlayHost
-import dev.vulcanlauncher.home.OverlayKind
 import dev.vulcanlauncher.home.PageMove
 import dev.vulcanlauncher.home.WidgetFlow
 import dev.vulcanlauncher.home.Workspace
@@ -55,14 +52,10 @@ import dev.vulcanlauncher.home.fitItems
 import dev.vulcanlauncher.home.folderIcon
 import dev.vulcanlauncher.home.granted
 import dev.vulcanlauncher.home.markWelcome
-import dev.vulcanlauncher.home.nowCards
 import dev.vulcanlauncher.home.open
 import dev.vulcanlauncher.home.openFolder
-import dev.vulcanlauncher.home.pullNow
 import dev.vulcanlauncher.home.refreshOverlay
 import dev.vulcanlauncher.home.refreshWelcome
-import dev.vulcanlauncher.home.reopenNow
-import dev.vulcanlauncher.home.searchBar
 import dev.vulcanlauncher.home.showUndo
 import dev.vulcanlauncher.home.showWelcome
 import dev.vulcanlauncher.home.welcome
@@ -275,7 +268,7 @@ class MainActivity : VulcanActivity() {
         return d
     }
 
-    /** What is open over home: the folder window, desktop previews, resize frame or Now page, and a menu. */
+    /** What is open over home: the folder window, desktop previews or resize frame, and a menu. */
     val overlays = OverlayHost(this)
     val overlay
         get() = overlays.panel
@@ -358,16 +351,14 @@ class MainActivity : VulcanActivity() {
 
     val depth = Depth(this)
     val chrome = HomeChrome(this)
-    val nowAhead = NowAhead(this)
     val glance = Glance(this)
     val badges = Badges(this)
-    /** Notifications come in bursts (a busy chat): the glance line and the Now page follow once the burst settles. */
+    /** Notifications come in bursts (a busy chat): the glance line follows once the burst settles. */
     private var notifyQueued = false
     private val notified = Runnable {
         notifyQueued = false
         if (!isDestroyed) {
             glance.update()
-            nowAhead.prepare()
         }
     }
     private val sweepWidgets = Runnable {
@@ -387,7 +378,6 @@ class MainActivity : VulcanActivity() {
                     val held =
                         items.flatMap { it.widgetIds } +
                             store.load(sub).items.flatMap { it.widgetIds } +
-                            nowCards().flatMap { it.widgetIds } +
                             widgetFlow.undoWidgetIds +
                             listOfNotNull(widgetFlow.pendingWidget?.first)
                     ids.filter { it !in held }.forEach(host::deleteAppWidgetId)
@@ -471,7 +461,7 @@ class MainActivity : VulcanActivity() {
         }
         // A widget whose ID is gone (its app uninstalled while Vulcan wasn't running) has no view, but would hold its
         // cells. Deferred past the first frame so cold start skips the AppWidgetService binder round-trip and JSON
-        // parse of Now cards. Not tied to home's lifetime so an early rebuild can't drop it.
+        // parse. Not tied to home's lifetime so an early rebuild can't drop it.
         mainHandler.postDelayed(sweepWidgets, 500L)
         BadgeService.onChange = { pkgs ->
             runOnUiThread {
@@ -579,7 +569,6 @@ class MainActivity : VulcanActivity() {
         deferredRender = null
         depth.reset()
         chrome.reset()
-        nowAhead.clear()
         badges.clear()
         widgetFlow.keepViews(emptySet()) // build() reloads the apps, which drops the cached icons
         lifetime.end()
@@ -672,9 +661,8 @@ class MainActivity : VulcanActivity() {
                 }
                 snapTo(startPage, animate = false)
             }
-        val search = looks.str("searchBar")
-        buildDock(gesture, search)
-        val pagesBox = pagesBox(search)
+        buildDock(gesture)
+        val pagesBox = pagesBox()
         homeTaps = listOfNotNull(workspace, dock, indicator, arrowStrip)
         content =
             if (!landscape) pagesBox
@@ -694,8 +682,6 @@ class MainActivity : VulcanActivity() {
         ) // faded as the drawer opens: no full-screen offscreen buffer (see Drawer.root)
         _drawer = null
         lastDrawerInsets = null
-        // Likewise swipe right on the first page pulls the Now page in under the finger.
-        if (looks.str("g_swipeRight") == "now") workspace.onEdgePull = ::pullNow
         drag.dropBar = dropBar()
         root = homeRoot()
         setContentView(root)
@@ -784,8 +770,8 @@ class MainActivity : VulcanActivity() {
         depth.applySystemBarAppearance(force = true)
     }
 
-    /** The dock's pages and the box around them, with its background and its search bar. */
-    private fun buildDock(gesture: (String) -> Unit, search: String) {
+    /** The dock's pages and the box around them, with its background. */
+    private fun buildDock(gesture: (String) -> Unit) {
         dockPages =
             List(looks.dockPages) {
                 CellLayout(this, looks.dockCols, 1, -1 - it, landscape).apply {
@@ -806,15 +792,12 @@ class MainActivity : VulcanActivity() {
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 visibility = if (looks.dockOn) View.VISIBLE else View.GONE
-                // Landscape: the dock is a column down the right edge; its search bar moves under the pages.
-                if (search == "dockAbove" && !landscape) addView(searchBar())
                 val labels = if (looks.on("dockLabels")) 22 else 0
                 addView(
                     dock,
                     if (landscape) LinearLayout.LayoutParams(((looks.int("dockIconSize") + 28) * dp).toInt(), -1)
                     else LinearLayout.LayoutParams(-1, ((looks.int("dockIconSize") + 28 + labels) * dp).toInt()),
                 )
-                if (search == "dockBelow" && !landscape) addView(searchBar())
                 val bg = looks.dockBg()
                 // Glass: a light frost that's a little brighter at the top, with a hairline edge; on Samsung it really
                 // blurs the wallpaper behind it.
@@ -868,11 +851,10 @@ class MainActivity : VulcanActivity() {
     /** The pages with what sits under them: indicator, swipe arrow, and in portrait the dock. */
     private var arrowStrip: View? = null
 
-    private fun pagesBox(search: String): LinearLayout {
+    private fun pagesBox(): LinearLayout {
         val dockHeight = ((looks.int("dockIconSize") + 28 + (if (looks.on("dockLabels")) 22 else 0)) * dp).toInt()
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            if (search == "top") addView(searchBar())
             // As an overlay, later children (indicator, dock) are pulled up over the bottom of the pages.
             val overlay = looks.on("dockOverlay") && looks.dockOn && !landscape
             addView(workspace, LinearLayout.LayoutParams(-1, 0, 1f).apply { if (overlay) bottomMargin = -dockHeight })
@@ -918,7 +900,6 @@ class MainActivity : VulcanActivity() {
                     },
                     LinearLayout.LayoutParams(-1, (20 * dp).toInt()),
                 )
-            if (landscape && search in listOf("dockAbove", "dockBelow")) addView(searchBar())
             if (!landscape)
                 addView(
                     dockBox,
@@ -927,7 +908,6 @@ class MainActivity : VulcanActivity() {
                             setMargins((14 * dp).toInt(), (4 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt())
                     },
                 )
-            if (search == "bottom") addView(searchBar())
             // Spring-loaded, the page is a card: holding a drag beside it turns the page, as the edge of a full page
             // does.
             setOnDragListener { v, e ->
@@ -1040,7 +1020,6 @@ class MainActivity : VulcanActivity() {
         repo.destroy()
         widgetFlow.undoWidgetIds.clear()
         chrome.cancel()
-        nowAhead.clear()
         if (window.decorView.viewTreeObserver.isAlive)
             window.decorView.viewTreeObserver.removeOnGlobalLayoutListener(coverDockListener)
         onPickedImage = null
@@ -1099,11 +1078,10 @@ class MainActivity : VulcanActivity() {
                 d.hide(animate = false)
             }
         }
-        if ((overlay?.view as? NowPanel)?.isClosing == true) closeOverlay(animate = false)
         chrome.reconcile(snapAnimations = true)
         // On ordinary app switches, keep the drawer's laid-out views and the tier's warm icon working set so returning
-        // to home and opening the drawer stays instant; release only cheap transient state (Now preview, search cache,
-        // neighbor peek). Deeper eviction waits for onTrimMemory(TRIM_MEMORY_BACKGROUND).
+        // to home and opening the drawer stays instant; release only cheap transient state (search cache, neighbor
+        // peek). Deeper eviction waits for onTrimMemory(TRIM_MEMORY_BACKGROUND).
         trimForStop()
         // Daily automatic backup, kept privately on the device and offered in Backup & restore.
         // Once a day (not on every stop) so a reset or bad change can't overwrite the last good copy straight away.
@@ -1121,7 +1099,6 @@ class MainActivity : VulcanActivity() {
     private fun trimForStop() {
         if (!::repo.isInitialized) return
         repo.trimHidden()
-        nowAhead.clear()
         drawerOrNull?.trimMemory(releaseViews = false)
     }
 
@@ -1147,7 +1124,7 @@ class MainActivity : VulcanActivity() {
                 else if (!inForeground) icons.dropPacks() else false
             if (dropped) released = true
         }
-        nowAhead.clear()
+
         if (background || complete) {
             dev.vulcanlauncher.icons.IconImage.clearShadows()
             badges.clear()
@@ -1174,12 +1151,10 @@ class MainActivity : VulcanActivity() {
                 if (::icons.isInitialized && activeCount == 0) icons.dropPacks()
                 dev.vulcanlauncher.icons.IconImage.clearShadows()
                 badges.clear()
-                nowAhead.clear()
             }
             level >= TRIM_MEMORY_RUNNING_LOW -> {
                 repo.trimHidden()
                 if (::icons.isInitialized && activeCount == 0) icons.dropPacks()
-                nowAhead.clear()
             }
         }
     }
@@ -1212,8 +1187,6 @@ class MainActivity : VulcanActivity() {
             repinShortcuts()
             if (!store.data.getBoolean(REPIN_SHORTCUTS, false)) render()
         }
-        // Calendar, media and the apps' launch counts may have changed while away; not while the page is open.
-        if (overlay?.kind != OverlayKind.NOW) nowAhead.prepare()
         chrome.reconcile(snapAnimations = true)
         depth.applySystemBarAppearance(force = true)
     }
@@ -1308,14 +1281,6 @@ class MainActivity : VulcanActivity() {
         looks["lon"] = loc.longitude.toString()
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        // The Now page asked: fill its card in place. rebuild() would close the page and reload every home widget.
-        if (requestCode == REQ_PERMISSION) {
-            if (overlay?.kind == OverlayKind.NOW) reopenNow() else rebuild()
-        }
-    }
-
     /** Sends a query to the chosen search engine (in the browser) or to the default web search app. */
     fun webSearch(q: String) {
         val url = searchUrl(looks.str("searchEngine"), q)
@@ -1396,7 +1361,7 @@ class MainActivity : VulcanActivity() {
                     looks.dockCols,
                     looks.dockPages,
                     sub,
-                    looks.on("widgetOverlap"),
+                    overlapOk = false,
                 ),
         )
 
@@ -1696,7 +1661,7 @@ class MainActivity : VulcanActivity() {
             // root isn't attached yet during build(): root.post queues until after frame 1's performTraversals.
             if (hasRoot) root.post(r) else mainHandler.post(r)
         }
-        widgetFlow.keepViews((items + nowCards()).flatMap { it.widgetIds }.toSet())
+        widgetFlow.keepViews(items.flatMap { it.widgetIds }.toSet())
         badges.update()
         glance.update()
         folderFx.settle()

@@ -154,11 +154,6 @@ components:
   drawer-panel:
     backgroundColor: "{colors.housing}"
     rounded: "0"
-  now-card:
-    backgroundColor: "{colors.surface-container}"
-    textColor: "{colors.legend-ink}"
-    rounded: "{rounded.card}"
-    padding: "20dp"
   theme-card:
     backgroundColor: "{colors.housing}"
     rounded: "18dp"
@@ -219,7 +214,7 @@ Near-neutral warm greys (chroma under 0.01 in OKLCH) carry everything; one satur
 - **Raised Key** (raised / raised-night): a key standing proud of the housing. Menus, folder windows, settings panels, the nameplate, the selected drawer tab.
 - **Well Grey** (well / well-night): a recess pressed into the housing. Search slot, settings icon circles, the drawer grip, the optional housing dock's channel (the dock colour mixed 6% toward black in light, 30% in night).
 - **Key Grey** (key / key-night): the off-state toggle track and the container tone where the platform asks for one.
-- **Surface Low / Container / High** (surface-low, surface-container, surface-high): the three steps between the housing and a raised key, for surfaces that sit on the housing rather than stand off it: Now page cards, the colour sheet, a full-screen folder window.
+- **Surface Low / Container / High** (surface-low, surface-container, surface-high): the three steps between the housing and a raised key, for surfaces that sit on the housing rather than stand off it: the colour sheet, a full-screen folder window.
 - **Legend Ink** (legend-ink / legend-ink-night): primary text, glyphs, dialog buttons, the text caret.
 - **Secondary Legend** (legend-secondary / legend-secondary-night): section headers, summaries, menu tile legends, inactive index letters, hint text.
 - **Outline Grey** (outline): the off-toggle stroke, the segmented control's border, the thumb.
@@ -280,13 +275,13 @@ A custom colour is checked as it is set: text on the backgrounds it is drawn on 
 
 Home is the wallpaper with the page grid, a 14dp-tall page indicator row, and the dock row: by default a bare row of icons on the wallpaper, full width and drawn behind the navigation bar. When the housing dock is chosen it floats instead, inset 14dp from each side edge, 4dp above and 10dp below.
 
-The home search bar sits below the dock by default; it can also go above the dock, above the pages, below them, or be turned off. The swipe indicator is an optional 20dp row holding one ︿ arrow that opens the drawer, and it passes its touches through so a swipe can start on it. Held sideways, the dock becomes a column down the right edge and its search bar moves under the pages; portrait is the default, so landscape is opt-in.
+The home screen has the page grid and the dock row: by default a bare row of icons on the wallpaper, full width and drawn behind the navigation bar. When the housing dock is chosen it floats instead, inset 14dp from each side edge, 4dp above and 10dp below. The swipe indicator is an optional 20dp row holding one ︿ arrow that opens the drawer, and it passes its touches through so a swipe can start on it. Held sideways, the dock becomes a column down the right edge; portrait is the default, so landscape is opt-in.
 
 The clock is an item on the grid, not a strip fixed above it: one row across the page when it is added, resizable from two cells wide, and it grows its type to fill whatever it is given. Its legend and status line sit under the clock, left-aligned.
 
 The drawer has five styles: grid (default), glass, housing, list and pages. Grid is a flat housing panel at the user's Background opacity (100%), full screen, with no corners and no grip. The housing sheet is a full-width face whose top edge sits 12dp below the status bar, with a 28dp grip area, 22dp top corners, a 20dp shadow cast upward and a 40% black scrim over home. Every style keeps the same 4-column grid by default, tab chips at the top, and the search well under the thumb (48dp tall, 16dp side margins) for glass and housing, or at the top (56dp) otherwise. Every style but pages carries a 28dp-wide letter index down the right edge; pages has none, since there is nothing to jump to.
 
-Settings and sheets are single-column lists capped at 640dp wide. Settings opens on a nameplate, then three panels: Settings (Home screen, App drawer, Folders, Search, Gestures & inputs, Now page, Badges), Style (Look & feel, Night mode, Share style) and Launcher (Backup & restore, Permissions, Default home, Restart, Contributors, About).
+Settings and sheets are single-column lists capped at 640dp wide. Settings opens on a nameplate, then three panels: Settings (Home screen, App drawer, Folders, Search, Gestures & inputs, Badges), Style (Look & feel, Night mode, Share style) and Launcher (Backup & restore, Permissions, Default home, Restart, Contributors, About).
 
 App icons are 64dp on home and in the dock and 60dp in the drawer, the One UI scale, so the launcher's icons match the system's around them. Each is a user setting; these are the defaults.
 
@@ -309,7 +304,7 @@ Settings panels and the nameplate sit at 2dp rather than 8dp: they are part of t
 
 ## Shapes
 
-Round wells and pill slots. Anything that holds a single row (search slot, toggle, grip, the optional housing dock) is a full pill. App icons are not reshaped: the default icon shape is the system mask, so each app keeps its own silhouette (squircle and other masks are options, not the system). Panels take a moderate corner: 22dp for the drawer sheet's top edge, 24dp for menus, folder windows, settings panels and Now cards, 28dp for dialogs and settings sheets, 20dp for segmented buttons, 18dp for theme cards, 16dp for chip keys and menu tile press states, 8dp for drawer tab chips. Icon circles in settings are 40dp wells. Dots are the recurring small form: 6dp dots in the page grille on a 14dp pitch, a 5dp dot beside the active index letter, and a 6dp dot in the page indicator's Dots style.
+Round wells and pill slots. Anything that holds a single row (search slot, toggle, grip, the optional housing dock) is a full pill. App icons are not reshaped: the default icon shape is the system mask, so each app keeps its own silhouette (squircle and other masks are options, not the system). Panels take a moderate corner: 22dp for the drawer sheet's top edge, 24dp for menus, folder windows and settings panels, 28dp for dialogs and settings sheets, 20dp for segmented buttons, 18dp for theme cards, 16dp for chip keys and menu tile press states, 8dp for drawer tab chips. Icon circles in settings are 40dp wells. Dots are the recurring small form: 6dp dots in the page grille on a 14dp pitch, a 5dp dot beside the active index letter, and a 6dp dot in the page indicator's Dots style.
 
 ## Components
 
@@ -318,13 +313,11 @@ Exact sizes live in the front matter and in `Theme.kt`; this is what each part i
 - **Sunset logo:** a half-sun in signal orange above a warm-white horizon on charcoal, in fixed colours in both themes. The native vectors in `res/drawable/ic_launcher_*.xml` are the source; every other copy is an export (see `docs/BUILDING.md`).
 - **Dock:** by default no body at all, just icons on the wallpaper. The optional housing dock is a raised pill with a well channel the icons sit in. Toggling it off as an overlay hides it without giving its space back to the grid, so home icons stay where they are.
 - **Search well:** a pill well at the bottom of the drawer, under the thumb. On focus its glyph takes the signal and the letter index gives up its dot.
-- **Home search bar:** a raised housing pill, 52dp tall, with no orange, since nothing on it is live. Its shape follows the Search style setting (square, 14dp rounded, or pill) and its mic sits in a 40dp well at the end.
 - **Drawer tabs:** the selected tab is a raised key; the others are plain legends. No dot, because the signal belongs to the index or search. The bar is one scrolling row or wraps over as many rows as it needs (Wrap is the default, capped at a third of the drawer's height). A tab can carry a colour of its own, set in its editor through the shared colour sheet; it is off by default, and it is the one place a fill is allowed because the user asked for it.
 - **Settings lists:** rows grouped on raised faces under printed legends, icons in round wells, opening with a nameplate beside the logo. Rows are divided by hairlines that start past the icon well.
 - **Segmented buttons:** one choice of a few, in a 20dp pill outline; the chosen segment is filled with the container tone and grows to fit a wrapped label rather than clipping it.
-- **Colour sheet:** the one sheet for every colour. A live sample of the part at the top (a small home screen for the theme and its roles, the part itself for folders, dock, search, labels and badges), then the "from the theme" chip beside a hex field, then swatches six to a row (the wallpaper's tones, six fixed hues, a grey ramp), then hue, saturation and brightness under "Exact color". The picked swatch gets an ink ring and a check in its own readable ink; swatches near the sheet's tone keep a hairline so dark ones still show at night.
+- **Colour sheet:** the one sheet for every colour. A live sample of the part at the top (a small home screen for the theme and its roles, the part itself for folders, dock, labels and badges), then the "from the theme" chip beside a hex field, then swatches six to a row (the wallpaper's tones, six fixed hues, a grey ramp), then hue, saturation and brightness under "Exact color". The picked swatch gets an ink ring and a check in its own readable ink; swatches near the sheet's tone keep a hairline so dark ones still show at night.
 - **Theme cards:** four cards in two rows, each a small picture of the scheme it produces (a raised key, a legend bar, a well and a signal block), the chosen one checked and filled.
-- **Now page:** cards on the surface-container tone, 24dp corners, a 14sp legend title in the primary ink (legend ink under the Appliance look), and a body of live content. The date and time lead above them. Cards of the user's own hold a row of apps they picked, or a widget, and are removed from a menu rather than by dragging.
 - **Badges:** a dot, a count, or the app's own small icon, at one of four corners, in three sizes, in the user's colour. A count prints in black on a light badge and white on a dark one, so it stays readable whatever colour is chosen. Ongoing notifications count; a channel's "Show dot" switch, group summaries and empty notifications do not.
 - **Contributor personas:** a 56dp illustrated face in a recessed round well leads each row, followed by the 16sp name, 14sp persona and 13sp contribution. Profiles use scalable native text and the same character drawing, with a native Back action and a persistent 56dp Share persona button. At 600dp of content width, biography and artwork sit beside each other and align to the top. The exported 1080 × 1350 card keeps its fixed print composition; artwork is generated locally from `PersonaArtwork.kt`, without downloaded portraits.
 - **Menus:** raised faces at the finger, above it when there is room, lined up with its left edge (its right near the screen edge), with an arrow in the face's own colour and edge pointing at it. Rows for content (shortcuts with a grip, a notification), then the actions. An app's actions are always icon tiles in one order (Edit, Remove, App info, then Widgets and Uninstall when they apply), so every app's menu has the same shape; tiles need 264dp, a rows-only menu 216dp. Other menus (folders, widgets, home) with four actions or fewer are labelled rows. Remove and Uninstall take the error colour on their icon. Holding empty space shrinks the page and shows Wallpaper, Widgets, Settings and More under it instead of a menu.

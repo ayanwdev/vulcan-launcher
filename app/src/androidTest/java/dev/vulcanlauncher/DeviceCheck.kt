@@ -194,7 +194,7 @@ class DeviceCheck : Instrumentation() {
             ) {
                 GESTURE_KEYS.forEach { looks.edit().putString(it, "none").commit() }
                 looks.edit().putString("g_$g", "page:$target").commit()
-                // Rebuild installs live drawer/Now pull callbacks from the gesture settings, just as Settings does.
+                // Rebuild installs live drawer pull callbacks from the gesture settings, just as Settings does.
                 runOnMainSync {
                     a.closeOverlay()
                     a.drawer.hide()

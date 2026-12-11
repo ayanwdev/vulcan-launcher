@@ -15,7 +15,6 @@ enum class OverlayKind(val darkScrim: Boolean = false) {
     FOLDER,
     OVERVIEW(darkScrim = true),
     RESIZE,
-    NOW,
     MENU,
 }
 

@@ -16,7 +16,6 @@ import android.widget.TextView
 import dev.vulcanlauncher.home.CellLayout
 import dev.vulcanlauncher.home.OverlayKind
 import dev.vulcanlauncher.home.openFolder
-import dev.vulcanlauncher.home.showNow
 import dev.vulcanlauncher.home.showOverview
 import dev.vulcanlauncher.home.showResize
 import dev.vulcanlauncher.icons.IconView
@@ -106,7 +105,6 @@ class HomeStateCheck(private val test: Instrumentation) {
         ui {
             a.overlays.closeAll()
             a.looks["lockLayout"] = "off"
-            a.looks["nowPage"] = "on"
             a.editLayout(redraw = false) { layout() }
             a.rebuild()
         }
@@ -124,7 +122,6 @@ class HomeStateCheck(private val test: Instrumentation) {
                         val v = a.views.getValue(action)
                         a.showResize(v.parent as CellLayout, action, v, 1, 1)
                     },
-                OverlayKind.NOW to { a.showNow(slide = false) },
                 OverlayKind.MENU to { a.homeMenus.showPopup(a.views.getValue(action), action) },
             )
 

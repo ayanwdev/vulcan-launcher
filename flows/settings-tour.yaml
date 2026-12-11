@@ -5,9 +5,9 @@ appId: dev.vulcanlauncher
 - runFlow: common/drawer.yaml
 - tapOn: "More options"
 - tapOn: "Launcher settings"
-- evalScript: ${output.sections = ["Home screen", "App drawer", "Folders", "Search", "Gestures & inputs", "Now page", "Notification badges", "Look & feel"]}
+- evalScript: ${output.sections = ["Home screen", "App drawer", "Folders", "Search", "Gestures & inputs", "Notification badges", "Look & feel"]}
 - repeat:
-    times: 8
+    times: 7
     commands:
       - evalScript: ${output.s = output.sections.shift()}
       - scrollUntilVisible: { element: { text: "${output.s}" }, direction: DOWN, timeout: 90000 }

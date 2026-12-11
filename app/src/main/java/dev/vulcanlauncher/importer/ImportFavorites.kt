@@ -204,7 +204,7 @@ private val NOVA_ACTIONS =
         "TOGGLE_STATUS_BAR" to "togglebar",
         "SCREEN_OFF" to "lock",
         "NOVA_SETTINGS" to "settings",
-        "NOVA_NOW" to "now",
+        "NOVA_NOW" to "none",
     )
 
 /**
@@ -227,8 +227,7 @@ fun novaAction(value: String): String? {
 private val NOVA_SHAPES = mapOf("DEFAULT" to "system", "NONE" to "system", "ROUNDED_SQUARE" to "rounded")
 
 /**
- * Vulcan look settings from Nova's preferences [values]: icon shape, drawer search, style, opacity and keyboard, the
- * search bar.
+ * Vulcan look settings from Nova's preferences [values]: icon shape, drawer search, style, opacity and keyboard.
  */
 fun novaLooks(values: Map<String, String>): Map<String, String> =
     listOfNotNull(
@@ -245,15 +244,6 @@ fun novaLooks(values: Map<String, String>): Map<String, String> =
             choice(
                 "drawerStyle",
                 mapOf("VERTICAL" to "grid", "HORIZONTAL" to "pages", "LIST" to "list")[values["drawer_style"]],
-            ),
-            choice(
-                "searchBar",
-                mapOf(
-                    "DOCK_ABOVE_ICONS" to "dockAbove",
-                    "DOCK_BELOW_ICONS" to "dockBelow",
-                    "PERSISTENT" to "top",
-                    "NONE" to "off",
-                )[values["searchbar_placement"]],
             ),
             choice("drawerAlpha", percentStep(values["drawer_transparency"]?.toDoubleOrNull()?.div(255))),
             choice("showKeyboard", mapOf("true" to "on", "false" to "off")[values["drawer_show_keyboard_by_default"]]),

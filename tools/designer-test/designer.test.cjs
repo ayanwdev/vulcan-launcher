@@ -166,7 +166,7 @@ test("preview fits icons and labels across grid sizes, preview screens and viewp
       for (const layout of layouts) for (const size of ["32", "52", "72"]) for (const labels of labelModes) {
         const settings = {
           ...layout, ...labels, iconSize: size, dockIconSize: size, drawerIconSize: size,
-          dockBg: "housing", drawerStyle: "grid", folderRows: "6", nowApps: "on",
+          dockBg: "housing", drawerStyle: "grid", folderRows: "6",
         };
         const context = `${width}×${height} / ${layout.cols}×${layout.rows} / ${layout.subgrid || "off"} / ${size} dp / ${JSON.stringify(labels)}`;
         await openBackup(page, backup(settings, layout.subgrid === "on" ? 2 : 1));
@@ -177,8 +177,6 @@ test("preview fits icons and labels across grid sizes, preview screens and viewp
         checkCells(await previewGeometry(page, "#screen > .col .cell"), context + " Drawer");
         await button(page, "Folder").click();
         checkCells(await previewGeometry(page, "#screen > :last-child .cell"), context + " Folder");
-        await button(page, "Now page").click();
-        checkCells(await previewGeometry(page, "#screen > .col .cell"), context + " Now");
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, context);
       }
     }

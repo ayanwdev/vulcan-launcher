@@ -36,28 +36,15 @@
     <string name="wallpaperScroll_on">On</string>
     <string name="wallpaperScroll_off">Off</string>
     <string name="wallpaperScroll_reverse">Reverse</string>
-    <string name="set_searchBar">Search bar</string>
-    <string name="set_searchStyle">Search bar shape</string>
-    <string name="searchStyle_rect">Rectangle</string>
-    <string name="searchStyle_rounded">Rounded</string>
-    <string name="searchStyle_pill">Pill</string>
-    <string name="set_searchColor">Search bar color</string>
-    <string name="set_glanceStyle">Clock style</string>
-    <string name="glanceStyle_clock">Big clock and date</string>
-    <string name="glanceStyle_date">Date only</string>
-    <string name="glanceStyle_theme">Big with the Appliance theme, date only with others</string>
     <string name="clock">Clock</string>
     
     <string name="set_lockLayout">Lock layout</string>
-    <string name="set_widgetOverlap">Widget overlap when placing</string>
     <string name="set_pageMargin">Page padding</string>
     <string name="padding_sides">Left &amp; right</string>
     <string name="padding_top">Top</string>
     <string name="padding_bottom">Bottom</string>
     <string name="padding_value" translatable="false">%1$d × %2$d dp</string>
     <string name="padding_value_ends" translatable="false">%1$d × %2$d / %3$d dp</string>
-    <string name="set_widgetRadius">Widget corner radius</string>
-    <string name="set_widgetPadding">Widget padding</string>
     <string name="set_autoAdd">Add icons of new apps to home screen</string>
     <string name="set_hideClock">Hide the status bar clock</string>
     <string name="set_hideClock_info">On the home screen. Needs a one-time permission given from a computer</string>
@@ -186,23 +173,11 @@
     <string name="badgeSize_medium">Medium</string>
     <string name="badgeSize_large">Large</string>
     <string name="set_badgeColor">Color</string>
-    <string name="set_nowPage">Now page</string>
-    <string name="set_nowPage_info">Off: the Now page action does nothing</string>
-    <string name="set_nowClock">Date and time</string>
-    <string name="set_nowMedia">Media controls</string>
-    <string name="set_nowMedia_info">Uses notification access</string>
-    <string name="set_nowCalendar">Upcoming events</string>
-    <string name="set_nowCalendar_info">Asks for calendar permission</string>
-    <string name="set_nowContacts">Favourite contacts</string>
-    <string name="set_nowContacts_info">Asks for contacts permission</string>
-    <string name="set_nowApps">Frequently used apps</string>
     <string name="set_homeButton">Home button</string>
     <string name="set_homeFirst">First press goes to the default page, second runs the action</string>
     <string name="searchBar_off">Off</string>
     <string name="searchBar_top">Top of screen</string>
     <string name="searchBar_bottom">Bottom of screen</string>
-    <string name="searchBar_dockabove">Dock (above icons)</string>
-    <string name="searchBar_dockbelow">Dock (below icons)</string>
     <string name="badges_off">Off</string>
     <string name="badges_dots">Dots</string>
     <string name="badges_numeric">Numeric dots</string>
@@ -281,7 +256,6 @@
     <string name="shape_octagon">Octagon</string>
     <string name="action_none">Nothing</string>
     <string name="action_drawer">App drawer</string>
-    <string name="action_now">Now page</string>
     <string name="action_notifications">Expand notifications</string>
     <string name="action_quicksettings">Expand quick settings</string>
     <string name="action_togglebar">Toggle notification bar</string>
@@ -333,7 +307,6 @@
     <string name="group_night">Night mode</string>
     <string name="group_badges">Notification badges</string>
     <string name="group_gestures">Gestures &amp; inputs</string>
-    <string name="group_now">Now page</string>
     <string name="action_jump_to_page">Jump to page %1$d</string>
     <string name="action_open_app">Open %1$s</string>
     <string name="action_app_fallback">app</string>
@@ -349,7 +322,6 @@
     <string name="cat_look">Icons, colors, night mode and animation</string>
     <string name="cat_badges">Notification dots and counts</string>
     <string name="cat_gestures">Swipes, taps, pinches and the home button</string>
-    <string name="cat_now">Cards on the Now page</string>
     <string name="group_search">Search</string>
     <string name="cat_search">Web, contacts, shortcuts and quick answers</string>
     <string name="panel_style">Style</string>
@@ -517,23 +489,7 @@
     <string name="backup_saved">Backup saved</string>
     <string name="backup_failed">Backup failed: %1$s</string>
     <string name="skipped_settings">Skipped settings with values Vulcan can\'t use: %1$s</string>
-    <string name="now_media">Media</string>
-    <string name="now_notification_access">Turn on notification access</string>
     <string name="now_playing">Playing</string>
-    <string name="media_previous">Previous</string>
-    <string name="media_pause">Pause</string>
-    <string name="media_play">Play</string>
-    <string name="media_next">Next</string>
-    <string name="now_upcoming">Upcoming</string>
-    <string name="now_allow_calendar">Allow calendar access</string>
-    <string name="now_all_day">%1$s all day</string>
-    <string name="now_favourites">Favourites</string>
-    <string name="now_allow_contacts">Allow contacts access</string>
-    <string name="now_add_card">Add a card</string>
-    <string name="now_card_apps">Apps</string>
-    <string name="now_card_widget">Widget</string>
-    <string name="now_card_height" translatable="false">%1$d dp</string>
-    <string name="now_frequent">Frequently used</string>
     <string name="now_now">Now</string>
     <string name="charging">Charging · %1$d%%</string>
     <string name="charged">Charged</string>
@@ -567,9 +523,6 @@
     </plurals>
     <string name="move_apps_move">Move here</string>
     <string name="move_apps_keep">Keep in both</string>
-    <string name="sec_cards">Cards</string>
-    <string name="sec_general">General</string>
-    <string name="now_cards_info">Cards with nothing to show stay hidden. Hold a card on the Now page to move it.</string>
     <string name="tab_work">Work profile</string>
     <string name="tab_private">Private</string>
     <string name="private_space">Private Space</string>
@@ -666,7 +619,6 @@
     <string name="theme_wallpaper">Wallpaper</string>
     <string name="theme_amoled">AMOLED Black</string>
     <string name="theme_yours">Your color</string>
-    <string name="color_preview_search">Search</string>
     <string name="hsv_hue">Hue</string>
     <string name="hsv_saturation">Saturation</string>
     <string name="hsv_brightness">Brightness</string>
@@ -859,7 +811,7 @@
     <string name="stepper_increase">Increase %1$s</string>
     <string name="sec_layout_appearance">Layout &amp; appearance</string>
     <string name="sec_pages_scrolling">Pages &amp; scrolling</string>
-    <string name="sec_widgets_status">Widgets &amp; status bar</string>
+    <string name="sec_at_a_glance">At a glance</string>
     <string name="sec_behavior_orientation">Behavior &amp; orientation</string>
     <string name="sec_dock_behavior">Behavior</string>
     <string name="sec_drawer_appearance">Appearance &amp; layout</string>
@@ -874,15 +826,12 @@
     <string name="set_two_line_labels">Two-line labels</string>
     <string name="set_two_line_labels_info">Wrap longer app names onto a second line</string>
     <string name="labels_off_unused">Not used while labels are off</string>
-    <string name="sheet_home_search_bar">Home search bar</string>
-    <string name="search_bar_off_unused">Not used while search bar is off</string>
     <string name="indicator_tap_preview">Tap preview to step across pages · Page %1$d of 3</string>
     <string name="indicator_plain_info">Equal dots; active page lights up</string>
     <string name="indicator_signal_info">Active page dot in signal accent</string>
     <string name="indicator_dots_info">Active dot stretches into a pill</string>
     <string name="indicator_line_info">Sliding segment along a thin bar</string>
     <string name="indicator_none_info">Hide the page indicator row</string>
-    <string name="sheet_widget_frame">Widget frame</string>
     <string name="status_bar_tap_preview">%1$s · Tap preview to test wallpaper</string>
     <string name="status_bar_wall_dark">Dark wallpaper</string>
     <string name="status_bar_wall_light">Light wallpaper</string>
@@ -904,7 +853,6 @@
     <string name="sample_app_maps">Maps</string>
     <string name="sample_app_music">Music</string>
     <string name="sample_app_clock">Clock</string>
-    <string name="sample_clock_date">Mon, 7 Dec</string>
     <string name="sheet_drawer_style">Drawer style &amp; opacity</string>
     <string name="sheet_drawer_grid">Grid &amp; icons</string>
     <string name="sheet_drawer_search">Drawer search</string>
@@ -920,7 +868,6 @@
     <string name="status_bar_show_toggle">Show status bar</string>
     <string name="status_bar_dark_toggle">Dark status bar icons</string>
     <string name="indicator_hidden_preview">Page indicator is hidden</string>
-    <string name="widget_frame_summary">%1$d dp corners · %2$d%% padding</string>
     <string name="grid_padding_suffix">%1$s padding</string>
     <string name="color_follows_theme">Follows theme</string>
     <!-- Consolidated Settings rows & sheets (Folders, Notification badges) -->
@@ -1017,12 +964,10 @@
     <string name="launchAnim_slideleft_info">Slides in from the right edge</string>
     <string name="launchAnim_none_info">Instant cut with zero motion</string>
 
-    <!-- Search, Now page & Gestures consolidated UI -->
+    <!-- Search & Gestures consolidated UI -->
     <string name="sec_on_device">On-device</string>
     <string name="sec_web_search">Web search</string>
     <string name="search_engine_unused">Turn on web search to choose an engine</string>
-    <string name="now_page_on_info">Swipe right from the first page, or assign to a gesture</string>
-    <string name="now_cards_unused">Turn on Now page to choose cards</string>
     <string name="sec_swipes">Swipes</string>
     <string name="sec_taps">Taps</string>
     <string name="sec_pinch_rotate">Pinch &amp; rotate</string>

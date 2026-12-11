@@ -35,7 +35,6 @@ import dev.vulcanlauncher.model.choiceOf
 import dev.vulcanlauncher.model.dockBg
 import dev.vulcanlauncher.model.paddingOf
 import dev.vulcanlauncher.ui.blend
-import dev.vulcanlauncher.ui.onColor
 import dev.vulcanlauncher.ui.pressable
 import dev.vulcanlauncher.ui.text
 import dev.vulcanlauncher.ui.tick
@@ -205,7 +204,6 @@ fun SettingsActivity.homeGridPaddingRow(): View {
                     looks.dockOn,
                     looks.str("shape"),
                     looks.on("labels"),
-                    looks.str("searchBar"),
                 )
                 .apply { setPadding(px, pt, pb, animate = false) }
 
@@ -334,7 +332,6 @@ private class GridPaddingPreview(
     private val dock: Boolean,
     shape: String,
     private val labels: Boolean,
-    private val search: String,
 ) : View(a) {
     private val dp = a.resources.displayMetrics.density
     private val screenW = (a.resources.displayMetrics.widthPixels / dp).coerceAtLeast(320f)
@@ -435,11 +432,9 @@ private class GridPaddingPreview(
         paint.color = m3.onSurface
         canvas.drawCircle((pl + pr) / 2f, sy, 2.2f * dp, paint)
 
-        val bar = 56 * s
-        val dockSearch = dock && (search == "dockAbove" || search == "dockBelow")
-        val top = pt + 28 * s + (if (search == "top") bar else 0f)
-        val dockTop = pb - (if (dock) 112 else 28) * s - (if (dockSearch) bar else 0f)
-        val bottom = dockTop - (if (search == "bottom") bar else 0f)
+        val top = pt + 28 * s
+        val dockTop = pb - (if (dock) 112 else 28) * s
+        val bottom = dockTop
         val il = pl + x * s
         val ir = pr - x * s
         val it = top + yt * s
@@ -508,7 +503,7 @@ private class GridPaddingPreview(
         if (dock) {
             val dw = (phoneW - 2 * edge) / dockCols
             val dc = minOf(dw, 64 * s) * 0.66f
-            val dy = pb - 64 * s - (if (search == "dockBelow") bar else 0f)
+            val dy = pb - 64 * s
             for (i in 0 until dockCols) {
                 drawScaledShape(
                     canvas,
@@ -520,20 +515,6 @@ private class GridPaddingPreview(
                     paint,
                 )
             }
-        }
-
-        val sy2 =
-            when (search) {
-                "top" -> top - bar / 2f
-                "bottom" -> bottom + bar / 2f
-                "dockAbove" -> if (dock) dockTop + bar / 2f else null
-                "dockBelow" -> if (dock) pb - 28 * s - bar / 2f else null
-                else -> null
-            }
-        if (sy2 != null) {
-            paint.color = withAlpha(m3.onSurfaceVariant, 0x52)
-            r.set(pl + 16 * s, sy2 - 18 * s, pr - 16 * s, sy2 + 18 * s)
-            canvas.drawRoundRect(r, 18 * s, 18 * s, paint)
         }
 
         paint.color = withAlpha(m3.onSurface, 0x66)
@@ -820,272 +801,7 @@ fun SettingsActivity.homeIconsLabelsRow(): View {
     }
 }
 
-// ---- 3. Home: Search bar ----
-
-fun SettingsActivity.homeSearchBarRow(): View {
-    val barChoice = choiceOf("searchBar")!!
-    val styleChoice = choiceOf("searchStyle")!!
-    val colorChoice = choiceOf("searchColor")!!
-
-    val curBar = looks[barChoice]
-    val curStyle = looks[styleChoice]
-    val curColor = looks[colorChoice]
-
-    val summary =
-        if (curBar == "off") getString(R.string.searchBar_off)
-        else "${valueName(barChoice)} · ${valueName(styleChoice)}"
-
-    fun searchBarCorner(style: String, height: Float): Float =
-        when (style) {
-            "rect" -> 0f
-            "rounded" -> height * 0.28f
-            else -> height / 2f
-        }
-
-    val thumb =
-        canvasDrawable(44f, 34f) { c, w, h ->
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            drawDuskBg(c, w, h, 7 * dp, p)
-            val fill = parseColorOr(curColor, m3.surface)
-            val dockY = if (curBar == "dockBelow") h - 13 * dp else h - 7 * dp
-            // Mini grid dots
-            p.color = withAlpha(Color.WHITE, 0x55)
-            for (i in 0 until 4) {
-                c.drawCircle(9 * dp + i * 8.5f * dp, 13 * dp, 2 * dp, p)
-            }
-            // Dock dots
-            p.color = withAlpha(Color.WHITE, 0xAA)
-            for (i in 0 until 4) {
-                c.drawCircle(9 * dp + i * 8.5f * dp, dockY, 2.1f * dp, p)
-            }
-            // Search bar pill
-            if (curBar != "off") {
-                val bh = 5.5f * dp
-                val by =
-                    when (curBar) {
-                        "top" -> 4 * dp
-                        "bottom" -> dockY - 9 * dp
-                        "dockAbove" -> dockY - 7.5f * dp
-                        else -> h - 7.5f * dp
-                    }
-                val r = searchBarCorner(curStyle, bh)
-                p.color = fill
-                c.drawRoundRect(5 * dp, by, w - 5 * dp, by + bh, r, r, p)
-            }
-        }
-
-    return thumbRow(getString(R.string.sheet_home_search_bar), summary, thumb) {
-        var placement = curBar
-        var style = curStyle
-        var colorVal = curColor
-        val shape = shapePath(looks.str("shape"), Rect(0, 0, 100, 100))
-
-        val preview =
-            object : View(this) {
-                private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                private val txt =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 11.5f * resources.displayMetrics.scaledDensity
-                        typeface = Typeface.create("sans-serif", Typeface.NORMAL)
-                    }
-                private val rect = RectF()
-
-                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                    setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), (168 * dp).roundToInt())
-                }
-
-                override fun onDraw(canvas: Canvas) {
-                    val w = width.toFloat()
-                    val h = height.toFloat()
-                    val padX = 12 * dp
-                    val barH = 30 * dp
-
-                    // Mini home grid (2 rows x 4 icons)
-                    val topOffset = if (placement == "top") barH + 12 * dp else 10 * dp
-                    val dockH = 26 * dp
-                    val dockY =
-                        if (placement == "dockBelow") h - barH - dockH / 2f - 10 * dp else h - dockH / 2f - 6 * dp
-                    val indicatorY =
-                        when (placement) {
-                            "dockAbove" -> dockY - dockH / 2f - barH - 12 * dp
-                            else -> dockY - dockH / 2f - 8 * dp
-                        }
-                    val gridBottom =
-                        when (placement) {
-                            "bottom" -> indicatorY - barH - 8 * dp
-                            "dockAbove" -> indicatorY - 6 * dp
-                            else -> indicatorY - 6 * dp
-                        }
-                    val row1Y = topOffset + (gridBottom - topOffset) * 0.28f
-                    val row2Y = topOffset + (gridBottom - topOffset) * 0.78f
-                    val iconSize = 17 * dp
-                    val colW = (w - padX * 2) / 4f
-                    for (r in 0 until 2) {
-                        val cy = if (r == 0) row1Y else row2Y
-                        for (col in 0 until 4) {
-                            val cx = padX + colW * (col + 0.5f)
-                            drawScaledShape(
-                                canvas,
-                                shape,
-                                cx,
-                                cy,
-                                iconSize,
-                                withAlpha(SAMPLE_ICON_COLORS[(col + r * 2) % SAMPLE_ICON_COLORS.size], 0xCC),
-                                p,
-                            )
-                        }
-                    }
-
-                    // Subtle 3-dot page indicator separating home pages from the dock
-                    val dotStep = 8 * dp
-                    for (i in 0 until 3) {
-                        p.style = Paint.Style.FILL
-                        p.color = if (i == 1) withAlpha(Color.WHITE, 0xCC) else withAlpha(Color.WHITE, 0x4D)
-                        canvas.drawCircle(w / 2f + (i - 1) * dotStep, indicatorY, 1.8f * dp, p)
-                    }
-
-                    // Dock row (5 icons)
-                    val dockColW = (w - padX * 2) / 5f
-                    p.style = Paint.Style.FILL
-                    p.color = withAlpha(Color.WHITE, 0x1E)
-                    rect.set(padX, dockY - 14 * dp, w - padX, dockY + 14 * dp)
-                    canvas.drawRoundRect(rect, 14 * dp, 14 * dp, p)
-                    for (i in 0 until 5) {
-                        val cx = padX + dockColW * (i + 0.5f)
-                        drawScaledShape(canvas, shape, cx, dockY, 17 * dp, SAMPLE_ICON_COLORS[i], p)
-                    }
-
-                    // Search bar
-                    if (placement != "off") {
-                        val by =
-                            when (placement) {
-                                "top" -> 4 * dp
-                                "bottom" -> indicatorY - barH - 5 * dp
-                                "dockAbove" -> dockY - dockH / 2f - barH - 4 * dp
-                                else -> h - barH - 4 * dp
-                            }
-                        val fill = parseColorOr(colorVal, m3.surface)
-                        val ink = if (colorVal == "system") m3.onSurface else onColor(fill)
-                        val ink2 = if (colorVal == "system") m3.onSurfaceVariant else withAlpha(ink, 0xB3)
-                        val rad = searchBarCorner(style, barH)
-                        rect.set(padX, by, w - padX, by + barH)
-                        p.style = Paint.Style.FILL
-                        p.color = fill
-                        canvas.drawRoundRect(rect, rad, rad, p)
-                        p.style = Paint.Style.STROKE
-                        p.strokeWidth = dp
-                        p.color = withAlpha(ink, 0x24)
-                        canvas.drawRoundRect(rect, rad, rad, p)
-
-                        // Search loupe glyph
-                        val cy = by + barH / 2f
-                        val lx = padX + 14 * dp
-                        p.color = ink
-                        p.strokeWidth = 1.6f * dp
-                        canvas.drawCircle(lx, cy - 1 * dp, 4.5f * dp, p)
-                        canvas.drawLine(lx + 3.2f * dp, cy + 2.2f * dp, lx + 6.5f * dp, cy + 5.5f * dp, p)
-
-                        // Search hint text
-                        txt.color = ink2
-                        canvas.drawText(
-                            getString(R.string.search),
-                            padX + 28 * dp,
-                            cy - (txt.ascent() + txt.descent()) / 2f,
-                            txt,
-                        )
-
-                        // Mic pill indicator on trailing edge
-                        p.style = Paint.Style.FILL
-                        p.color = withAlpha(ink, 0x1A)
-                        val mx = w - padX - 14 * dp
-                        canvas.drawCircle(mx, cy, 9 * dp, p)
-                        p.color = ink
-                        canvas.drawRoundRect(
-                            mx - 2 * dp,
-                            cy - 4.5f * dp,
-                            mx + 2 * dp,
-                            cy + 1.5f * dp,
-                            2 * dp,
-                            2 * dp,
-                            p,
-                        )
-                        p.style = Paint.Style.STROKE
-                        p.strokeWidth = 1.3f * dp
-                        canvas.drawLine(mx, cy + 2.5f * dp, mx, cy + 5 * dp, p)
-                    }
-                }
-            }
-
-        val controlsHolder = FrameLayout(this)
-        val placementOptions = barChoice.values.indices.map { choiceName(barChoice, it) }
-        val styleOptions = styleChoice.values.indices.map { choiceName(styleChoice, it) }
-
-        lateinit var rebuildControls: () -> Unit
-        rebuildControls = {
-            val active = placement != "off"
-            val styleRow =
-                LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    addView(
-                        segmentedRow(
-                            getString(styleChoice.title),
-                            styleOptions,
-                            styleChoice.values.indexOf(style).coerceAtLeast(0),
-                            enabled = active,
-                        ) { i ->
-                            style = styleChoice.values[i]
-                            preview.invalidate()
-                            rebuildControls()
-                        },
-                    )
-                    if (!active) addView(disabledNote(getString(R.string.search_bar_off_unused)))
-                }
-
-            controlsHolder.removeAllViews()
-            controlsHolder.addView(
-                sheetPanel(
-                    listOf(
-                        wrappingChipsRow(
-                            getString(barChoice.title),
-                            placementOptions,
-                            barChoice.values.indexOf(placement).coerceAtLeast(0),
-                        ) { i ->
-                            placement = barChoice.values[i]
-                            preview.invalidate()
-                            rebuildControls()
-                        },
-                        styleRow,
-                        colorLinkRow(
-                            colorChoice,
-                            colorVal,
-                            enabled = active,
-                            disabledSummary = getString(R.string.search_bar_off_unused),
-                        ) { picked ->
-                            colorVal = picked
-                            preview.invalidate()
-                            rebuildControls()
-                        },
-                    ),
-                ),
-                FrameLayout.LayoutParams(-1, -2),
-            )
-        }
-        rebuildControls()
-
-        compositeSheet(
-            R.string.sheet_home_search_bar,
-            sheetBody(sheetPreviewStage(preview, wallpaper = true), controlsHolder),
-            staged = true,
-        ) {
-            applyChoice(barChoice, placement)
-            applyChoice(styleChoice, style)
-            applyChoice(colorChoice, colorVal)
-            changed()
-        }
-    }
-}
-
-// ---- 4. Home: Pages stepper ----
+// ---- 3. Home: Pages stepper ----
 
 fun SettingsActivity.homePagesRow(): View {
     val pages = home.pageLayout.pages
@@ -1103,7 +819,7 @@ fun SettingsActivity.homePagesRow(): View {
     }
 }
 
-// ---- 5. Home: Default page stepper ----
+// ---- 4. Home: Default page stepper ----
 
 fun SettingsActivity.homeDefaultPageRow(): View {
     val pages = home.pageLayout.pages
@@ -1125,7 +841,7 @@ fun SettingsActivity.homeDefaultPageRow(): View {
     }
 }
 
-// ---- 6. Home: Page indicator ----
+// ---- 5. Home: Page indicator ----
 
 private fun drawIndicatorStrip(
     canvas: Canvas,
@@ -1375,7 +1091,7 @@ fun SettingsActivity.homeIndicatorRow(): View {
     }
 }
 
-// ---- 7. Home: Transition effect ----
+// ---- 6. Home: Transition effect ----
 
 private fun SettingsActivity.transitionGraphic(effect: String, wDp: Float, hDp: Float): Drawable =
     canvasDrawable(wDp, hDp) { c, w, h ->
@@ -1600,7 +1316,7 @@ fun SettingsActivity.homeTransitionRow(): View {
     }
 }
 
-// ---- 8. Home: Wallpaper scrolling ----
+// ---- 7. Home: Wallpaper scrolling ----
 
 fun SettingsActivity.homeWallpaperScrollRow(): View {
     val c = choiceOf("wallpaperScroll")!!
@@ -1617,198 +1333,7 @@ fun SettingsActivity.homeWallpaperScrollRow(): View {
     }
 }
 
-// ---- 9. Home: Widget frame ----
-
-fun SettingsActivity.homeWidgetFrameRow(): View {
-    val radiusChoice = choiceOf("widgetRadius")!!
-    val paddingChoice = choiceOf("widgetPadding")!!
-    val overlapChoice = choiceOf("widgetOverlap")!!
-
-    val curRadius = looks.int("widgetRadius")
-    val curPadding = looks.int("widgetPadding")
-    val curOverlap = looks.on("widgetOverlap")
-
-    val summary = buildString {
-        append(getString(R.string.widget_frame_summary, curRadius, curPadding))
-        if (curOverlap) {
-            append(" · ")
-            append(getString(overlapChoice.title))
-        }
-    }
-
-    val thumb =
-        canvasDrawable(44f, 34f) { c, w, h ->
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            val dash =
-                Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    style = Paint.Style.STROKE
-                    strokeWidth = dp
-                    color = m3.outline
-                    pathEffect = DashPathEffect(floatArrayOf(2.5f * dp, 2 * dp), 0f)
-                }
-            val cell = RectF(4 * dp, 4 * dp, w - 4 * dp, h - 4 * dp)
-            c.drawRoundRect(cell, 3 * dp, 3 * dp, dash)
-
-            val padFrac = (curPadding / 200f).coerceIn(0f, 1f)
-            val inset = padFrac * 5 * dp
-            val card = RectF(cell.left + inset, cell.top + inset, cell.right - inset, cell.bottom - inset)
-            val rad = (curRadius / 32f) * minOf(card.width(), card.height()) * 0.45f
-            p.style = Paint.Style.FILL
-            p.color = m3.raised
-            c.drawRoundRect(card, rad, rad, p)
-            p.style = Paint.Style.STROKE
-            p.strokeWidth = 1.1f * dp
-            p.color = m3.onSurfaceVariant
-            c.drawRoundRect(card, rad, rad, p)
-
-            if (curOverlap) {
-                val ov = RectF(w - 17 * dp, h - 15 * dp, w - 3 * dp, h - 3 * dp)
-                p.style = Paint.Style.FILL
-                p.color = withAlpha(m3.signal, 0x38)
-                c.drawRoundRect(ov, 3 * dp, 3 * dp, p)
-                p.style = Paint.Style.STROKE
-                p.strokeWidth = 1.1f * dp
-                p.color = m3.signal
-                c.drawRoundRect(ov, 3 * dp, 3 * dp, p)
-            }
-        }
-
-    return thumbRow(getString(R.string.sheet_widget_frame), summary, thumb) {
-        var radius = curRadius
-        var padding = curPadding
-        var overlap = curOverlap
-
-        val preview =
-            object : View(this) {
-                private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-                private val cellDash =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeWidth = 1.2f * dp
-                        pathEffect = DashPathEffect(floatArrayOf(4 * dp, 3 * dp), 0f)
-                    }
-                private val overlapDash =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeWidth = 1.4f * dp
-                        pathEffect = DashPathEffect(floatArrayOf(4 * dp, 3 * dp), 0f)
-                    }
-                private val clockPaint =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 24f * resources.displayMetrics.scaledDensity
-                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                    }
-                private val subPaint =
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        textSize = 11.5f * resources.displayMetrics.scaledDensity
-                    }
-                private val rect = RectF()
-                private val cell = RectF()
-
-                override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-                    setMeasuredDimension(
-                        MeasureSpec.getSize(widthMeasureSpec),
-                        scaledPreviewHeight(fraction = 0.16f, minDp = 76f, maxDp = 128f),
-                    )
-                }
-
-                override fun onDraw(canvas: Canvas) {
-                    val w = width.toFloat()
-                    val h = height.toFloat()
-                    val cw = minOf(w - 32 * dp, 210 * dp)
-                    val ch = (h - 24 * dp).coerceAtLeast(52 * dp)
-                    val cl = (w - cw) / 2f
-                    val ct = (h - ch) / 2f
-                    cell.set(cl, ct, cl + cw, ct + ch)
-
-                    cellDash.color = m3.outline
-                    canvas.drawRoundRect(cell, 8 * dp, 8 * dp, cellDash)
-
-                    val inset = (padding / 200f) * 20 * dp
-                    rect.set(cell.left + inset, cell.top + inset, cell.right - inset, cell.bottom - inset)
-                    val corner = minOf(radius * dp, minOf(rect.width(), rect.height()) / 2f)
-
-                    p.style = Paint.Style.FILL
-                    p.color = m3.raised
-                    canvas.drawRoundRect(rect, corner, corner, p)
-                    p.style = Paint.Style.STROKE
-                    p.strokeWidth = 1.2f * dp
-                    p.color = m3.outlineVariant
-                    canvas.drawRoundRect(rect, corner, corner, p)
-
-                    // Sample clock content inside widget frame
-                    canvas.save()
-                    canvas.clipRect(rect)
-                    clockPaint.color = m3.onSurface
-                    val cx = rect.left + 16 * dp
-                    val cy = rect.centerY() - 2 * dp
-                    canvas.drawText("11:08", cx, cy, clockPaint)
-                    subPaint.color = m3.onSurfaceVariant
-                    canvas.drawText(getString(R.string.sample_clock_date), cx, cy + 16 * dp, subPaint)
-                    canvas.restore()
-
-                    if (overlap) {
-                        val ow = 72 * dp
-                        val oh = 44 * dp
-                        val ol = cell.right - ow + 10 * dp
-                        val ot = cell.bottom - oh + 8 * dp
-                        rect.set(ol, ot, ol + ow, ot + oh)
-                        p.style = Paint.Style.FILL
-                        p.color = withAlpha(m3.signal, 0x26)
-                        canvas.drawRoundRect(rect, 10 * dp, 10 * dp, p)
-                        overlapDash.color = m3.signal
-                        canvas.drawRoundRect(rect, 10 * dp, 10 * dp, overlapDash)
-                    }
-                }
-            }
-
-        val controls =
-            sheetPanel(
-                listOf(
-                    sheetSlider(
-                        getString(radiusChoice.title),
-                        "$radius dp",
-                        radiusChoice.values.size - 1,
-                        radiusChoice.values.indexOf(radius.toString()).coerceAtLeast(0),
-                    ) { i, valView ->
-                        radius = radiusChoice.values[i].toInt()
-                        valView.text = choiceName(radiusChoice, i)
-                        preview.invalidate()
-                    },
-                    sheetSlider(
-                        getString(paddingChoice.title),
-                        "$padding%",
-                        paddingChoice.values.size - 1,
-                        paddingChoice.values.indexOf(padding.toString()).coerceAtLeast(0),
-                    ) { i, valView ->
-                        padding = paddingChoice.values[i].toInt()
-                        valView.text = choiceName(paddingChoice, i)
-                        preview.invalidate()
-                    },
-                    sheetToggle(
-                        getString(overlapChoice.title),
-                        checked = overlap,
-                    ) { checked ->
-                        overlap = checked
-                        preview.invalidate()
-                    },
-                ),
-            )
-
-        compositeSheet(
-            R.string.sheet_widget_frame,
-            sheetBody(sheetPreviewStage(preview, wallpaper = false), controls),
-            staged = true,
-        ) {
-            applyChoice(radiusChoice, radius.toString())
-            applyChoice(paddingChoice, padding.toString())
-            applyChoice(overlapChoice, if (overlap) "on" else "off")
-            changed()
-        }
-    }
-}
-
-// ---- 10. Home: Status bar ----
+// ---- 8. Home: Status bar ----
 
 fun SettingsActivity.homeStatusBarRow(): View {
     val barChoice = choiceOf("statusBar")!!
@@ -2080,7 +1605,7 @@ fun SettingsActivity.homeStatusBarRow(): View {
     }
 }
 
-// ---- 11. Home: Orientation ----
+// ---- 9. Home: Orientation ----
 
 fun SettingsActivity.homeOrientationRow(): View {
     val c = choiceOf("orientation")!!
@@ -2179,7 +1704,7 @@ private fun SettingsActivity.drawDockBar(
     }
 }
 
-// ---- 12. Dock: Icons & layout ----
+// ---- 10. Dock: Icons & layout ----
 
 fun SettingsActivity.dockIconsLayoutRow(): View {
     val colsChoice = choiceOf("dockCols")!!
@@ -2427,7 +1952,7 @@ fun SettingsActivity.dockIconsLayoutRow(): View {
     )
 }
 
-// ---- 13. Dock: Background ----
+// ---- 11. Dock: Background ----
 
 fun SettingsActivity.dockBackgroundRow(): View {
     val bgChoice = choiceOf("dockBg")!!

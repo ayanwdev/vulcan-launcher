@@ -159,13 +159,6 @@ class HomeMenus(private val a: MainActivity) {
                     }
                 if (item.isWidget && item.children.isNotEmpty())
                     tile("widgets", a.getString(R.string.unstack)) { a.widgetFlow.unstack(item) }
-                if (item.isClock) {
-                    val big = a.views[item]?.tag == true
-                    tile("clock", a.getString(if (big) R.string.glanceStyle_date else R.string.glanceStyle_clock)) {
-                        a.looks["glanceStyle"] = if (big) "date" else "clock"
-                        a.rebuild()
-                    }
-                }
                 tile("close", a.getString(R.string.remove)) {
                     a.removeItem(item)
                     a.render()
@@ -803,7 +796,6 @@ class HomeMenus(private val a: MainActivity) {
             else ->
                 when (action) {
                     "drawer" -> a.drawer.show(false)
-                    "now" -> if (a.looks.on("nowPage")) a.showNow()
                     "search" -> a.drawer.show(true)
                     "notifications" ->
                         statusBar("expandNotificationsPanel", AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)

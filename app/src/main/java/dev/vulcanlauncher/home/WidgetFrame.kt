@@ -57,7 +57,7 @@ open class WidgetFrame(context: Context) : FrameLayout(context) {
         }
         // The event that intercepting takes only cancels the widget and never reaches our touch listener: what must
         // happen
-        // when a hold is let go goes through whenTouchEnds instead (the Now page's Remove, #105).
+        // when a hold is let go goes through whenTouchEnds instead (#105).
         return super.dispatchTouchEvent(ev)
     }
 

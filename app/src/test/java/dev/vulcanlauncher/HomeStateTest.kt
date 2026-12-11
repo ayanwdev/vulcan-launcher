@@ -32,7 +32,7 @@ class HomeStateTest {
             ),
         )
         assertFalse(
-            lightStatusIcons(1f, darkTheme = true, over = OverlayKind.NOW, housingDrawer = false, forceDark = false),
+            lightStatusIcons(1f, darkTheme = true, over = OverlayKind.MENU, housingDrawer = false, forceDark = false),
         )
     }
 
@@ -68,7 +68,6 @@ class HomeStateTest {
             dockToggled = false,
             homeState = HomeState.NORMAL,
             overlayKind = null,
-            nowProgress = 0f,
             drawerVisible = false,
             drawerProgress = 0f,
             drawerHandover = true,
@@ -105,7 +104,7 @@ class HomeStateTest {
     }
 
     @Test
-    fun drawerClosingOrGoneNeverClobbersOverviewOrNowContentVisibility() {
+    fun drawerClosingOrGoneNeverClobbersOverviewContentVisibility() {
         val overviewWithDrawer =
             reconcileHomeChrome(
                 baseChrome().copy(overlayKind = OverlayKind.OVERVIEW, drawerVisible = true, drawerProgress = 0.2f),
@@ -113,29 +112,6 @@ class HomeStateTest {
         assertEquals(0f, overviewWithDrawer.contentAlpha)
         assertEquals(1f, overviewWithDrawer.depth)
         assertTrue(overviewWithDrawer.depthBlur)
-
-        val nowWithDrawer =
-            reconcileHomeChrome(
-                baseChrome()
-                    .copy(
-                        overlayKind = OverlayKind.NOW,
-                        nowProgress = 0.6f,
-                        drawerVisible = true,
-                        drawerProgress = 0.1f,
-                    ),
-            )
-        assertEquals(0.4f, nowWithDrawer.contentAlpha, 1e-4f)
-        assertEquals(0.12f, nowWithDrawer.contentTranslationXRatio, 1e-4f)
-        assertEquals(0.6f, nowWithDrawer.depth, 1e-4f)
-        assertFalse(nowWithDrawer.depthBlur)
-    }
-
-    @Test
-    fun staleNowProgressDoesNotAffectNormalHomeOnceOverlayCloses() {
-        val s = reconcileHomeChrome(baseChrome().copy(overlayKind = null, nowProgress = 0.9f))
-        assertEquals(1f, s.contentAlpha)
-        assertEquals(0f, s.contentTranslationXRatio)
-        assertEquals(0f, s.depth)
     }
 
     @Test

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Endurance run for a leak or a slow-down that builds up: rounds of drawer, Now page, hold-home overview, folder and
+# Endurance run for a leak or a slow-down that builds up: rounds of drawer, hold-home overview, folder and
 # app launch-and-return, with memory and frame stats sampled after each round.
 # Usage: ANDROID_SERIAL=<serial> tools/stress/endurance.py <label> [rounds=12] [folder label]
 #        -> .local/stress/<label>-endurance.txt, exit 1 on FAIL
@@ -45,7 +45,6 @@ def sample():
 
 def one_round(folder):
     for _ in range(20): swipe(at(.5, .64), at(.5, .17), 180, 0.9); key("BACK")               # drawer
-    for _ in range(6): swipe(f"3 {int(H * .5)}", at(.65, .5), 200, 1.0); key("BACK", 0.8)     # Now page, from the left edge
     for _ in range(5): swipe(at(.5, .38), at(.5, .38), 800, 1.2); key("BACK", 0.8)            # hold home: the overview
     if folder:
         for _ in range(10): sh(f"input tap {folder}"); time.sleep(0.9); key("BACK")

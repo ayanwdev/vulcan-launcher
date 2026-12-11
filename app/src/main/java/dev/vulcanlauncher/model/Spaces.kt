@@ -25,8 +25,8 @@ enum class SpaceState {
 }
 
 /**
- * Where an app may show: the drawer's lists, search results, and what Vulcan offers unasked (most used, Now page,
- * suggested folders).
+ * Where an app may show: the drawer's lists, search results, and what Vulcan offers unasked (most used, suggested
+ * folders).
  */
 enum class Surface {
     DRAWER,

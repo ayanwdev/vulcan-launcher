@@ -348,12 +348,6 @@ def p_popup(r, d):
     return shots
 
 
-def p_now(r, d):
-    r.swipe(200, 1700, 950, 1700, 240)
-    r.sleep(1.0)
-    return [("0", r.shot(d, "0"))]
-
-
 def p_midswipe(r, d):
     shots = []
     r.shell("input motionevent DOWN 900 1700")
@@ -502,7 +496,6 @@ PROBES = {
     "folderSwipeOpen": p_folder_swipe_open,
     "folderSwipeTap": p_folder_swipe_tap,
     "popup": p_popup,
-    "now": p_now,
     "midswipe": p_midswipe,
     "page2": p_page2,
     "infinite": p_infinite,
@@ -520,8 +513,6 @@ PROBES = {
 # extra looks for a setting's states (to make the value visible / meaningful)
 CONTEXT = {
     "defaultPage": {"pages": "9"},
-    "searchStyle": {"searchBar": "dockBelow"},
-    "searchColor": {"searchBar": "dockBelow"},
     "dockCols": {},
     "dockPages": {"dockCols": "3"},
     "dockColor": {"dockBg": "rounded"},
@@ -548,15 +539,11 @@ LAYOUT_BY_VALUE = {
 
 # probes per setting (first is primary)
 PROBE_FOR = {
-    "searchBar": ["home"],
-    "searchStyle": ["home"],
-    "searchColor": ["home"],
     "scrollEffect": ["midswipe"],
     "infiniteScroll": ["infinite"],
     "wallpaperScroll": ["page2"],
     "subgrid": ["drag"],
     "lockLayout": ["popup", "drag"],
-    "widgetOverlap": ["home"],
     "closeAfterLaunch": ["launch"],
     "pullToSearch": ["pullsearch"],
     "rememberPosition": ["remember"],
@@ -601,11 +588,6 @@ PROBE_FOR = {
     "nightMode": ["home", "drawer", "settings"],
     "nightStart": ["home", "drawer"],
     "nightEnd": ["home", "drawer"],
-    "nowClock": ["now"],
-    "nowMedia": ["now"],
-    "nowCalendar": ["now"],
-    "nowContacts": ["now"],
-    "nowApps": ["now"],
     "glance": ["home"],
     "statusBar": ["home"],
     "hideClock": ["home"],

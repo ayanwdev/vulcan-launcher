@@ -344,18 +344,6 @@ private fun SettingsActivity.partSample(key: String): Pair<View, (Int) -> Unit> 
                 wall.addView(bar, LinearLayout.LayoutParams(-1, -2));
                 { c -> bar.background = rounded(c, 24 * dp) }
             }
-            "searchColor" -> {
-                val pill =
-                    text(getString(R.string.color_preview_search), 15f).apply {
-                        gravity = Gravity.CENTER_VERTICAL
-                        setPaddingRelative(pad * 3 / 2, 0, pad, 0)
-                    }
-                wall.addView(pill, LinearLayout.LayoutParams(-1, (48 * dp).toInt()));
-                { c ->
-                    pill.background = rounded(c, 24 * dp)
-                    pill.setTextColor(ink(c))
-                }
-            }
             "badgeColor" -> {
                 val badges = icons.map { View(this) }
                 wall.addView(

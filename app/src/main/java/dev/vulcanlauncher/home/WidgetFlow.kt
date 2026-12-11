@@ -19,6 +19,8 @@ import dev.vulcanlauncher.R
 import dev.vulcanlauncher.importer.RESTORING_WIDGETS
 import dev.vulcanlauncher.model.App
 import dev.vulcanlauncher.model.Item
+import dev.vulcanlauncher.model.WIDGET_PADDING_PERCENT
+import dev.vulcanlauncher.model.WIDGET_RADIUS_DP
 import dev.vulcanlauncher.model.editLayout
 import dev.vulcanlauncher.model.isDock
 import dev.vulcanlauncher.model.itemsFromJson
@@ -86,10 +88,10 @@ class WidgetFlow(private val a: MainActivity) {
                     android.util.Log.w("Vulcan", "widget ${info.provider.flattenToShortString()}: no view", it)
                 }
                 .getOrNull() ?: return null
-        // Android's own widget padding, scaled by Widget padding (0–200%, as Lawnchair; #121). Changing it rebuilds
+        // Android's own widget padding, at its default 100% (0% was edge to edge, #121). Changing it would rebuild
         // home.
         val d = AppWidgetHostView.getDefaultPaddingForWidget(a, info.provider, null)
-        val f = a.looks.int("widgetPadding") / 100f
+        val f = WIDGET_PADDING_PERCENT / 100f
         hv.setPadding((d.left * f).toInt(), (d.top * f).toInt(), (d.right * f).toInt(), (d.bottom * f).toInt())
         hv.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) {
@@ -100,7 +102,7 @@ class WidgetFlow(private val a: MainActivity) {
                 else reportSize(hv, d)
             }
         }
-        roundCorners(hv, a.looks.int("widgetRadius") * a.dp)
+        roundCorners(hv, WIDGET_RADIUS_DP * a.dp)
         return WidgetFrame(a).apply { addView(hv) }.also { widgetFrames[item.widgetId] = it }
     }
 
@@ -226,14 +228,6 @@ class WidgetFlow(private val a: MainActivity) {
         a.workspace.snapTo(spot.page)
     }
 
-    /** The widget being added goes on a Now page card, not home. */
-    // Stored, like pendingWidget: home is recreated under a setup screen by a rotation or a dark mode change.
-    private var widgetToNow: Boolean
-        get() = a.store.data.getBoolean("widgetToNow", false)
-        set(v) {
-            a.store.data.edit().putBoolean("widgetToNow", v).apply()
-        }
-
     /**
      * Every profile's widget providers: installedProviders lists only this user's, which leaves work-profile widgets
      * out.
@@ -258,14 +252,13 @@ class WidgetFlow(private val a: MainActivity) {
         return "${app.pkg} ${app.serial}" in known
     }
 
-    /** [pkg] and [user]: only that app's widgets. [toNow]: for a Now page card. */
-    fun pickWidget(pkg: String? = null, toNow: Boolean = false, user: android.os.UserHandle? = null) {
-        // Here, not in each menu: a gesture or an action shortcut can ask for it too. A Now card isn't the home layout.
-        if (a.locked && !toNow) {
+    /** [pkg] and [user]: only that app's widgets. */
+    fun pickWidget(pkg: String? = null, user: android.os.UserHandle? = null) {
+        // Here, not in each menu: a gesture or an action shortcut can ask for it too.
+        if (a.locked) {
             a.toast(R.string.layout_locked)
             return
         }
-        widgetToNow = toNow
         pendingSlot = null // a spot whose setup never reported back must not catch this widget
         val order = labelOrder()
         val page = a.pages[a.workspace.current]
@@ -467,7 +460,7 @@ class WidgetFlow(private val a: MainActivity) {
     fun widgetSlotView(item: Item): View {
         val info = slotProvider(item)
         val name = info?.loadLabel(a.packageManager) ?: item.cls.substringAfterLast('.')
-        val radius = maxOf(16f, a.looks.int("widgetRadius").toFloat()) * a.dp
+        val radius = maxOf(16f, WIDGET_RADIUS_DP.toFloat()) * a.dp
         return LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
@@ -538,7 +531,6 @@ class WidgetFlow(private val a: MainActivity) {
                     return
                 }
         pendingSlot = slot
-        widgetToNow = false // left set by a Now page picker that was backed out of
         addWidget(info)
     }
 
@@ -642,12 +634,6 @@ class WidgetFlow(private val a: MainActivity) {
             return
         }
         pendingWidget = null
-        if (widgetToNow) {
-            widgetToNow = false
-            a.saveNowCards(a.nowCards() + Item(0, 0, 0, widgetId = id))
-            if (a.overlay?.kind == OverlayKind.NOW) a.reopenNow()
-            return
-        }
         pendingSlot?.let { slot ->
             pendingSlot = null
             val i = a.items.indexOfFirst { it.isWidgetSlot && it.page == slot.page && it.x == slot.x && it.y == slot.y }
@@ -704,7 +690,7 @@ class WidgetFlow(private val a: MainActivity) {
     ) {
         val sizes =
             widgetSizes(item.x, item.y, minW, minH, cell.cols, cell.rows)
-                .filter { (w, h) -> a.looks.on("widgetOverlap") || cell.isFree(item.x, item.y, w, h, ignore = v) }
+                .filter { (w, h) -> cell.isFree(item.x, item.y, w, h, ignore = v) }
                 // Subgrid: whole-cell steps only, or the list runs to a hundred entries.
                 .filter { (w, h) -> (w == item.w || w % a.sub == 0) && (h == item.h || h % a.sub == 0) }
         a.sheet()
@@ -738,20 +724,6 @@ class WidgetFlow(private val a: MainActivity) {
         a.store.editLayout(s) { l ->
             l.copy(items = restoredWidgets(l.items, providerOf) { slotProvider(it) != null })
         }
-        val homeWidgetIds = a.store.load(s).items.flatMap { it.widgetIds }.toSet()
-        val cards = a.nowCards()
-        val keptCards = cards.filter { c ->
-            if (!c.isWidget) true
-            else {
-                val live = providerOf(c.widgetId)
-                live != null &&
-                    c.pkg.isNotEmpty() &&
-                    c.cls.isNotEmpty() &&
-                    live == "${c.pkg}/${c.cls}" &&
-                    c.widgetId !in homeWidgetIds
-            }
-        }
-        if (keptCards.size != cards.size) a.saveNowCards(keptCards)
     }
 }
 

@@ -251,7 +251,7 @@ class LauncherImportTest {
         val xml =
             """<string name="adaptive_icon_shape">FLOWER</string><string name="adaptive_icon_reshape">OFF</string>
             <string name="drawer_searchbar_position">TOP</string><string name="drawer_style">VERTICAL</string>
-            <string name="searchbar_placement">DOCK_BELOW_ICONS</string><int name="drawer_transparency" value="128" />
+            <int name="drawer_transparency" value="128" />
             <boolean name="drawer_show_keyboard_by_default" value="true" />"""
         assertEquals(
             mapOf(
@@ -259,7 +259,6 @@ class LauncherImportTest {
                 "reshape" to "off",
                 "drawerSearch" to "top",
                 "drawerStyle" to "grid",
-                "searchBar" to "dockBelow",
                 "drawerAlpha" to "50",
                 "showKeyboard" to "on",
             ),

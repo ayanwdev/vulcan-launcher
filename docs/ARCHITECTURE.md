@@ -5,14 +5,12 @@ Plain Android Views plus the Kotlin standard library. No AndroidX, no Compose, n
 ```
 MainActivity root (FrameLayout, handles window insets itself)
 ├── content (LinearLayout, vertical)
-│   ├── search bar (optional, top)
 │   ├── Workspace ─ CellLayout × pages        home pages, paged sideways with a transition effect
 │   ├── Indicator                              page dots / line
 │   ├── dockBox ─ Workspace ─ CellLayout × dock pages (one row each)
-│   └── search bar (optional, bottom)
 ├── Drawer.root                                overlay, GONE until opened
 ├── dropBar (Remove | App info | Uninstall)    shown only while dragging
-└── overlay (folder, overview, widget resize frame, Now page, menu), added on demand by `showOverlay`
+└── overlay (folder, overview, widget resize frame, menu), added on demand by `showOverlay`
 ```
 
 ## Where things live
@@ -24,13 +22,13 @@ The code is under `app/src/main/java/dev/vulcanlauncher`, in one package per are
 | (root) | The classes the manifest names: `MainActivity`, `SettingsActivity`, `IconGridActivity`, `PinActivity`, the two services, `PersonaCardProvider`; and `VulcanActivity`, their base. **These must not move**: Android remembers the default home, the accessibility grant and the notification-listener grant by class name. |
 | `model` | The stored layout and settings, apps, profiles, actions and search: no views. |
 | `importer` | Reading other launchers' backups. |
-| `home` | The home screen: pages, drag and drop, menus, folders, overlays, widgets, touch, the Now page, the welcome screen. |
+| `home` | The home screen: pages, drag and drop, menus, folders, overlays, widgets, touch, the welcome screen. |
 | `drawer` | The app drawer. |
 | `settings` | Settings pages and editors. |
 | `icons` | Icons, icon packs, the icon view, symbols. |
 | `ui` | `Palette.kt` (colours), `Kit.kt` (text, buttons, rows, fields, the toggle, the snackbar), `Dialogs.kt`, `Blur.kt`. |
 
-One Kotlin file per area (home grid, drawer, settings, icons, theme, Now page, Nova import, and so on) named after it. `MainActivity` builds the screen, holds the items and renders them; the rest of the home screen sits in classes it owns, each taking the activity:
+One Kotlin file per area (home grid, drawer, settings, icons, theme, Nova import, and so on) named after it. `MainActivity` builds the screen, holds the items and renders them; the rest of the home screen sits in classes it owns, each taking the activity:
 
 - `AppRepo` (`repo`): the installed apps, their icons and labels, profiles and shortcuts. The only one that doesn't know the activity.
 - `WidgetFlow` (`widgetFlow`): widget views and stacks, and the pick, bind, configure and place steps of adding one.
@@ -57,20 +55,20 @@ Settings are declared once, as `Choice` entries in `LOOKS` (`Looks.kt`): stored 
 
 ## Home's state and lifetime
 
-- `MainActivity` owns home's views and the layout, and only it assigns them: its fields have private setters, so `a.workspace = …` or `a.pageLayout = …` from another file doesn't compile. A feature that needs state of its own keeps it in a small class beside its code, which home holds one of: `depth` (`Depth`, how far home sits behind a panel), `glance` (`Glance`, the clock's status line), `nowAhead` (`NowAhead`, the Now page built ahead) and `badges` (`Badges`). Don't add a feature's fields to `MainActivity`.
-- What is open over home is one `Overlay` (`home/Overlays.kt`; the panels themselves are in `Overview.kt`, `Resize.kt`, `Now.kt` and `Folders.kt`): its kind, its view, an optional exit animation, an optional `refresh` and a `closed` callback. `OverlayHost` (`overlays`) holds two slots, a panel (folder, overview, resize frame, Now page) and a menu, which can sit over a panel. Only `showOverlay` and `closeOverlay` (through the host) change them. Back asks the overlay (`onBack`), the status-bar rule reads its kind, and an overlay whose view leaves the root is closed.
+- `MainActivity` owns home's views and the layout, and only it assigns them: its fields have private setters, so `a.workspace = …` or `a.pageLayout = …` from another file doesn't compile. A feature that needs state of its own keeps it in a small class beside its code, which home holds one of: `depth` (`Depth`, how far home sits behind a panel), `glance` (`Glance`, the clock's status line) and `badges` (`Badges`). Don't add a feature's fields to `MainActivity`.
+- What is open over home is one `Overlay` (`home/Overlays.kt`; the panels themselves are in `Overview.kt`, `Resize.kt` and `Folders.kt`): its kind, its view, an optional exit animation, an optional `refresh` and a `closed` callback. `OverlayHost` (`overlays`) holds two slots, a panel (folder, overview, resize frame) and a menu, which can sit over a panel. Only `showOverlay` and `closeOverlay` (through the host) change them. Back asks the overlay (`onBack`), the status-bar rule reads its kind, and an overlay whose view leaves the root is closed.
 - After every model change `render()` calls `refreshOverlay()`: an open folder refills from its data, or closes once the folder is gone. Nothing refills a panel by hand.
 - `rebuild()` starts with one `teardown()`: it closes every overlay (their `closed` callbacks run, so a pending rename is kept), resets drag and depth, hides the drawer and ends home's `Lifetime`.
-- Work deferred against home goes through the lifetime, so a rebuild drops it: `later(ms) {}` for a posted runnable or timer (cancel with `cancelLater`), `lifetime.token()` checked in an animator's update and end or in an async result, and `afterLayout(view) {}` for work that needs a view measured (#70, #111, #117). Long-press timers also check the view still has a parent and window focus. Three waits are left unbound on purpose: a widget being placed (it survives a rebuild), the undo bar's timeout (it finishes a removal) and the Now page's background build (it touches no old views).
+- Work deferred against home goes through the lifetime, so a rebuild drops it: `later(ms) {}` for a posted runnable or timer (cancel with `cancelLater`), `lifetime.token()` checked in an animator's update and end or in an async result, and `afterLayout(view) {}` for work that needs a view measured (#70, #111, #117). Long-press timers also check the view still has a parent and window focus. Two waits are left unbound on purpose: a widget being placed (it survives a rebuild) and the undo bar's timeout (it finishes a removal).
 
 ## Who owns a touch
 
 Every touch on home has exactly one owner, fixed by the first claim (`Touch.kt`, `HomeRoot`). Home's root sees each event first and feeds it to `HomeTouch`, a pure state machine with ordered claimants: overlay, drag, drawer moving, drawer close, drawer tabs, icon swipe, drawer pull, home gestures. Each claimant is two lambdas, `may` (asked at DOWN) and `claims` (asked on each event until one says yes). Once a claimant has it, the root intercepts and Android cancels every child that had the touch.
 
-- A child claims the touch with `requestDisallowInterceptTouchEvent(true)`: the pager turning a page, a widget stack flipping, a scrolling list, the letter index, the Now page's sideways close, a reorder. After that no root claimant takes it.
+- A child claims the touch with `requestDisallowInterceptTouchEvent(true)`: the pager turning a page, a widget stack flipping, a scrolling list, the letter index, a reorder. After that no root claimant takes it.
 - A second finger is never a new owner mid-stream. It may end a pull where it is; when the followed finger lifts, tracking moves to the one left without a jump (`PointerTrack`).
 - The system drag (`startDragAndDrop`) cancels the touch: that cancel means the drag owns it, and is no gesture (#129).
-- Whatever must happen when a touch ends, even unseen by the view that started it (a widget frame's long-press, the Now page's hold menu), goes through `whenTouchEnds`, which runs once on UP or CANCEL (#60, #105). Timers also check the view still has a parent and window focus.
+- Whatever must happen when a touch ends, even unseen by the view that started it (a widget frame's long-press), goes through `whenTouchEnds`, which runs once on UP or CANCEL (#60, #105). Timers also check the view still has a parent and window focus.
 - While home shows with nothing open the root excludes itself from the back gesture (all of it as the default home, a 200 dp band otherwise); the resize frame excludes its handles. A DOWN in the mandatory gesture strips (API 30+) gets no claimant (#127).
 - The arbiter hears only touch events, so whatever changes home from outside a touch cuts the touch first: HOME (`onNewIntent`), BACK (`handleBack`) and a rebuild (`teardown`) call `cutTouch()` before they act. A cut gives the owner and the children a CANCEL, runs the `whenTouchEnds` callbacks, drops the rest of that touch and cancels a system drag. Without it a finger still down after HOME reopened the drawer or dropped a dragged icon on the default page. A new outside event (a broadcast that changes home, a new key) does the same.
 
@@ -90,14 +88,14 @@ Treat RAM and APK size as **generous ceilings**, not a race to zero. Slightly hi
    - **Low (`isLowRamDevice` or `≤ 3.2 GB` usable):** 48 active / 16 on stop / 0 under background pressure; `OVER_SCROLL_NEVER` on API 31+.
    - **Mid (`≤ 6.2 GB` usable, 4–6 GB devices):** 128 active / 48 on stop / 0 under background pressure; `OVER_SCROLL_NEVER` on API 31+.
    - **High (`> 6.2 GB` usable, 8 GB+ devices):** 200 active / 64 on stop / 0 under background pressure; native `StretchEffect` overscroll enabled.
-2. **Separate `onStop()` from `onTrimMemory()`:** Ordinary app switches (`onStop()`) drop only cheap transient state (`nowAhead`, drawer search/peek caches) and trim `iconCache` to the tier's warm-return ceiling while keeping the drawer's laid-out views intact (`inputs() == shown` stays instant). `TRIM_MEMORY_UI_HIDDEN` drops the icon-pack cache; deeper eviction (`releaseViews = true`, full `iconCache` clear, shadow cache drop) waits for `TRIM_MEMORY_BACKGROUND` / `TRIM_MEMORY_COMPLETE` (and `RUNNING_LOW`/`RUNNING_CRITICAL` on Android 8–13) and runs one off-thread `Runtime.getRuntime().gc()` only while backgrounded so unreachable hardware bitmaps are reclaimed promptly. Never call `Runtime.getRuntime().gc()` on `onStop()`.
+2. **Separate `onStop()` from `onTrimMemory()`:** Ordinary app switches (`onStop()`) drop only cheap transient state (drawer search/peek caches) and trim `iconCache` to the tier's warm-return ceiling while keeping the drawer's laid-out views intact (`inputs() == shown` stays instant). `TRIM_MEMORY_UI_HIDDEN` drops the icon-pack cache; deeper eviction (`releaseViews = true`, full `iconCache` clear, shadow cache drop) waits for `TRIM_MEMORY_BACKGROUND` / `TRIM_MEMORY_COMPLETE` (and `RUNNING_LOW`/`RUNNING_CRITICAL` on Android 8–13) and runs one off-thread `Runtime.getRuntime().gc()` only while backgrounded so unreachable hardware bitmaps are reclaimed promptly. Never call `Runtime.getRuntime().gc()` on `onStop()`.
 3. **Two-lane priority icon engine:** Visible icon decodes run on a 2-thread expiring `PriorityBlockingQueue` (`Thread.NORM_PRIORITY - 1`, `ICON_PRIORITY_VISIBLE`, LIFO) ahead of 1-icon-per-task speculative prefetch (`ICON_PRIORITY_PREFETCH`, FIFO, cancelled/re-queued on `SCROLL_STATE_FLING` and O(1)-cancelled via separate `viewGen`/`prefetchGen` tokens + `WeakReference` so closing the drawer cancels prefetches without abandoning attached views). Heavy non-interactive work (`queryAllDateIcons`, cache file writes) runs on a separate low-priority expiring maintenance thread so Binder scans never stall visible icons.
 4. **Visual continuity on cold misses:** Uncached drawer icons show a shared icon-shape silhouette (`ShapePlaceholderDrawable`) and fade in over 110 ms via a dedicated `ObjectAnimator` (with `hasOverlappingRendering() = false`, no offscreen GPU layer) once the drawer has settled open; warm cache hits and in-flight drawer opens render immediately with zero animation.
 5. **Release gate:** Cold start `≤ 180 ms` (reference hardware), warm return / tab switch `0 ms` blank icons (`< 80 ms` cold drawer), scroll jank `≤ 2%`, and PSS under ceiling (`≤ 65 MB` idle home / `≤ 95 MB` drawer / `≤ 50 MB` after `TRIM_MEMORY_BACKGROUND` on reference hardware with real `EGL/GL mtrack`, or `≤ 45 / 50 / 35 MB` on software-GL 4 GB emulators).
 
 ## Drag and drop
 
-This uses the framework's `View.startDragAndDrop`. The payload says what's moving: a home item, an app from the drawer, an item out of a folder, or an app shortcut from the long-press menu. A drag that barely moves is a long-press and opens the menu instead. Dropping an app-like payload on another merges them into a folder; otherwise the drop needs free cells, unless widget overlap is on.
+This uses the framework's `View.startDragAndDrop`. The payload says what's moving: a home item, an app from the drawer, an item out of a folder, or an app shortcut from the long-press menu. A drag that barely moves is a long-press and opens the menu instead. Dropping an app-like payload on another merges them into a folder; otherwise the drop needs free cells.
 
 ## Widgets
 

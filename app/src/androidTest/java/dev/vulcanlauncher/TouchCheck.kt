@@ -215,24 +215,6 @@ class TouchCheck(private val test: Instrumentation) {
             ui { a.drag.reset() }
             closeAll()
 
-            // #114: up from the search bar pulls the drawer like the rest of home, with one handler.
-            val label =
-                all(a.root).firstOrNull {
-                    it is TextView &&
-                        it.text == a.getString(R.string.search) &&
-                        it.isShown &&
-                        !all(a.drawer.root).contains(it)
-                }
-            if (label == null || !pulls)
-                skip("#114 swipe up on the search bar", "no home search bar or Swipe up isn't the drawer")
-            else {
-                val (sx, sy) = centre(label)
-                val s = stroke(sx, sy, sx, sy - 200 * dp)
-                expect("#114 swipe up on the search bar is the drawer pull", s == "drawer pull", s)
-                settle()
-                closeAll()
-            }
-
             // d8286d0 / 339a37a: a second finger mid-pull ends the pull; the drawer is not left held, and a pinch
             // doesn't start.
             if (!pulls) skip("second finger during home's pull", "Swipe up isn't the drawer")

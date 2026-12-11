@@ -159,10 +159,8 @@ fun SettingsActivity.pasteStyle() {
                 changed()
                 toast(R.string.apply_style_done)
                 val perms = buildList {
-                    if (changes["contactSearch"] == "on" || changes["nowContacts"] == "on")
-                        add(android.Manifest.permission.READ_CONTACTS)
-                    if (changes["nowCalendar"] == "on" || changes["calendarSearch"] == "on")
-                        add(android.Manifest.permission.READ_CALENDAR)
+                    if (changes["contactSearch"] == "on") add(android.Manifest.permission.READ_CONTACTS)
+                    if (changes["calendarSearch"] == "on") add(android.Manifest.permission.READ_CALENDAR)
                     if (changes["nightMode"] == "sun") add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
                 }
                     .filterNot(::granted)

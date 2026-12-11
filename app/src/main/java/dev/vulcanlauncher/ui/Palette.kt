@@ -184,7 +184,7 @@ fun Palette.role(key: String) =
  * drawn on needs 4.5:1, the accent (as text, buttons and glyphs) 3:1.
  */
 fun Palette.lowContrast(): Pair<Double, Double>? {
-    // surfaceContainer: the Now page's cards, titled in primary. The signal ink is also drawn as a glyph in a well.
+    // surfaceContainer: cards and panel surfaces, titled in primary. The signal ink is also drawn as a glyph in a well.
     val bgs = listOf(surface, surfaceHigh, surfaceContainer, raised, well)
     return (listOf(onSurface, onSurfaceVariant).flatMap { fg -> bgs.map { contrast(fg, it) to 4.5 } } +
             listOf(primary, signalInk).flatMap { fg ->

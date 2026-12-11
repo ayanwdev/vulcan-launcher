@@ -77,14 +77,6 @@ class Workspace(context: Context) : ViewGroup(context) {
     var onGesture: (String) -> Unit = {}
     /** Scroll position in pages (0 = first page), for the page indicator and wallpaper. */
     var onScroll: (Float) -> Unit = {}
-    /**
-     * Optional live swipe right past the first page: called with px pulled so far while the finger moves, then once
-     * more with [end] and the release velocity (px/s). Returning true takes the gesture over (no stretch, no
-     * "swipeRight").
-     */
-    var onEdgePull: ((px: Float, vx: Float, end: Boolean) -> Boolean)? = null
-    private var edgePulling = false
-    private var edgePx = 0f
     var effect = "simple"
     var infinite = false
 
@@ -331,10 +323,6 @@ class Workspace(context: Context) : ViewGroup(context) {
             }
         else
             when {
-                mode == HORIZONTAL && edgePulling -> {
-                    snapTo(0)
-                    onEdgePull?.invoke(if (up) edgePx else 0f, if (up) vx else 0f, true)
-                }
                 mode == HORIZONTAL && up && current == 0 && dx > slop * 6 && !infinite && scrollX <= 0 -> {
                     snapTo(0)
                     onGesture("swipeRight")
@@ -355,7 +343,6 @@ class Workspace(context: Context) : ViewGroup(context) {
         velocity?.recycle()
         velocity = null
         mode = NONE
-        edgePulling = false
         if (pulledLeft != 0f || pulledRight != 0f) {
             edgeLeft.onRelease()
             edgeRight.onRelease()
@@ -419,24 +406,14 @@ class Workspace(context: Context) : ViewGroup(context) {
             val max = (childCount - 1) * width
             val x = (startScroll - (pointer.x - downX)).toInt()
             val inside = x.coerceIn(0, max)
-            edgePx = maxOf(0, -x).toFloat()
-            if (
-                !infinite &&
-                    onPageTap == null &&
-                    (edgePulling || edgePx > 0) &&
-                    onEdgePull?.invoke(edgePx, 0f, false) == true
-            ) {
-                edgePulling = true
-                scrollTo(0, 0)
-            } else
-                when {
-                    infinite -> scrollTo(inside, 0)
-                    stretch -> {
-                        scrollTo(inside, 0)
-                        pull((x - inside).toFloat(), pointer.y)
-                    }
-                    else -> scrollTo(inside + rubberBand((x - inside).toFloat(), width / 8f).toInt(), 0)
+            when {
+                infinite -> scrollTo(inside, 0)
+                stretch -> {
+                    scrollTo(inside, 0)
+                    pull((x - inside).toFloat(), pointer.y)
                 }
+                else -> scrollTo(inside + rubberBand((x - inside).toFloat(), width / 8f).toInt(), 0)
+            }
         }
         return true
     }

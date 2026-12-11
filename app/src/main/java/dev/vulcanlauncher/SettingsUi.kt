@@ -14,7 +14,6 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import dev.vulcanlauncher.drawer.EASE
 import dev.vulcanlauncher.home.granted
-import dev.vulcanlauncher.home.nowCards
 import dev.vulcanlauncher.home.readForReview
 import dev.vulcanlauncher.home.showImport
 import dev.vulcanlauncher.icons.SHAPES
@@ -39,7 +38,6 @@ import dev.vulcanlauncher.model.GroupType
 import dev.vulcanlauncher.model.HOME
 import dev.vulcanlauncher.model.LOOK
 import dev.vulcanlauncher.model.LOOKS
-import dev.vulcanlauncher.model.NOW
 import dev.vulcanlauncher.model.PAGES_CHOICE
 import dev.vulcanlauncher.model.PAGE_CHOICES
 import dev.vulcanlauncher.model.PAGE_KEYS
@@ -85,17 +83,14 @@ import dev.vulcanlauncher.settings.homeIconsLabelsRow
 import dev.vulcanlauncher.settings.homeIndicatorRow
 import dev.vulcanlauncher.settings.homeOrientationRow
 import dev.vulcanlauncher.settings.homePagesRow
-import dev.vulcanlauncher.settings.homeSearchBarRow
 import dev.vulcanlauncher.settings.homeStatusBarRow
 import dev.vulcanlauncher.settings.homeTransitionRow
 import dev.vulcanlauncher.settings.homeWallpaperScrollRow
-import dev.vulcanlauncher.settings.homeWidgetFrameRow
 import dev.vulcanlauncher.settings.iconPackPage
 import dev.vulcanlauncher.settings.lookAppAnimRow
 import dev.vulcanlauncher.settings.lookIconPackRow
 import dev.vulcanlauncher.settings.lookIconShapeRow
 import dev.vulcanlauncher.settings.lookNightModeRow
-import dev.vulcanlauncher.settings.nowPage
 import dev.vulcanlauncher.settings.pasteStyle
 import dev.vulcanlauncher.settings.pickTheme
 import dev.vulcanlauncher.settings.searchEngineRow
@@ -132,7 +127,6 @@ private val CATEGORY_INFO =
         LOOK to ("palette" to R.string.cat_look),
         BADGES to ("badge" to R.string.cat_badges),
         GESTURES to ("gesture" to R.string.cat_gestures),
-        NOW to ("sun" to R.string.cat_now),
         SEARCH_GROUP to ("search" to R.string.cat_search),
     )
 
@@ -383,7 +377,6 @@ fun SettingsActivity.showPage(page: String, scroll: Int = 0, restoring: Boolean 
     when (page) {
         "" -> search = settingsHome(list)
         BADGES -> badgesPage(list)
-        NOW -> nowPage(list)
         COLORS -> colorsPage(list)
         ICON_PACK_PAGE -> iconPackPage(list)
         BACKUP -> backupPage(list)
@@ -627,7 +620,7 @@ private fun SettingsActivity.settingsHome(page: LinearLayout): (String) -> Unit 
     panel(
         list,
         getString(R.string.settings),
-        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, NOW, BADGES).map(::category),
+        listOf(HOME, DRAWER, FOLDERS, LOOK, SEARCH_GROUP, GESTURES, BADGES).map(::category),
     )
     panel(
         list,
@@ -834,13 +827,11 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             // Consolidated Home screen rows (HomeSheets.kt)
             "cols+rows+subgrid+pageMargin" -> homeGridPaddingRow()
             "iconSize+labels+labelSize+labelColor+labelFont+labelLines+labelShadow" -> homeIconsLabelsRow()
-            "searchBar+searchStyle+searchColor" -> homeSearchBarRow()
             "@pages" -> homePagesRow().apply { tag = "pages" }
             "@defaultPage" -> homeDefaultPageRow().apply { tag = "defaultPage" }
             "indicator" -> homeIndicatorRow()
             "scrollEffect" -> homeTransitionRow()
             "wallpaperScroll" -> homeWallpaperScrollRow()
-            "widgetRadius+widgetPadding+widgetOverlap" -> homeWidgetFrameRow()
             "statusBar+darkStatusIcons+hideClock" -> homeStatusBarRow()
             "orientation" -> homeOrientationRow()
             "@dock" ->
@@ -871,7 +862,7 @@ private fun SettingsActivity.settingsCategory(group: String, list: LinearLayout)
             "shape+reshape+normalize+iconShadow" -> lookIconShapeRow()
             "nightMode+nightStart+nightEnd" -> lookNightModeRow()
             "launchAnim" -> lookAppAnimRow()
-            // Consolidated Search & Gestures rows (SearchNowSheets.kt, GestureSheets.kt)
+            // Consolidated Search & Gestures rows (SearchSheets.kt, GestureSheets.kt)
             "searchEngine" -> searchEngineRow()
             "homeFirst" -> homeFirstRow()
             "@hidden" ->
@@ -916,7 +907,7 @@ internal fun SettingsActivity.swatch(c: Choice): View? {
                             when {
                                 !m3.housing -> m3.primary
                                 c.key == "folderColor" -> m3.surfaceHigh
-                                c.key in listOf("dockColor", "searchColor") -> m3.surface
+                                c.key == "dockColor" -> m3.surface
                                 else -> m3.primary
                             }
                         "appliance" -> m3.signal
@@ -944,7 +935,7 @@ internal fun SettingsActivity.valueName(c: Choice) =
     when {
         c.action -> actionName(looks[c], home.repo::appLabel)
         // Under the Appliance look, "system" on a housing-coloured part draws in the housing colour.
-        m3.housing && looks[c] == "system" && c.key in listOf("dockColor", "searchColor", "folderColor") ->
+        m3.housing && looks[c] == "system" && c.key in listOf("dockColor", "folderColor") ->
             getString(R.string.housing_follows_theme)
         else ->
             valueOf(c).let { v ->
@@ -974,10 +965,8 @@ internal fun SettingsActivity.applyChoice(c: Choice, value: String) {
     if (c.reload == Reload.REBUILD) h.stale = true
     val perm =
         when {
-            value == "on" && c.key in listOf("contactSearch", "nowContacts") ->
-                android.Manifest.permission.READ_CONTACTS
-            value == "on" && c.key in listOf("nowCalendar", "calendarSearch") ->
-                android.Manifest.permission.READ_CALENDAR
+            value == "on" && c.key == "contactSearch" -> android.Manifest.permission.READ_CONTACTS
+            value == "on" && c.key == "calendarSearch" -> android.Manifest.permission.READ_CALENDAR
             c.key == "nightMode" && value == "sun" -> android.Manifest.permission.ACCESS_COARSE_LOCATION
             else -> null
         }
@@ -1091,10 +1080,10 @@ private fun SettingsActivity.backupPage(list: LinearLayout) {
                             finish()
                             return@setPositiveButton
                         }
-                        val nowWidgetIds = h.nowCards().flatMap { it.widgetIds }
+                        val widgetIds = h.items.flatMap { it.widgetIds }
                         store
                             .reset() // first: its automatic backup notes each widget's provider, which goes with the ID
-                        (h.items.flatMap { it.widgetIds } + nowWidgetIds).forEach(h.host::deleteAppWidgetId)
+                        widgetIds.forEach(h.host::deleteAppWidgetId)
                         restartHome()
                     }
                     .setNegativeButton(R.string.cancel, null)

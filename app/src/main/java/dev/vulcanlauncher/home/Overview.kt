@@ -381,3 +381,34 @@ fun MainActivity.removePageAt(i: Int, then: () -> Unit = { reopenOverview() }) {
             .setNegativeButton(R.string.cancel, null)
             .show()
 }
+
+/**
+ * The Pages hint on two lines, broken at its last " · " rather than mid-phrase, with ⌂ drawn as the same house icon
+ * that marks the home page under its thumbnail.
+ */
+internal fun MainActivity.pagesHint(): CharSequence {
+    val raw = getString(R.string.pages_hint)
+    val cut = raw.lastIndexOf(" · ")
+    val text =
+        if (cut < 0) raw
+        else
+            raw.substring(0, cut) +
+                "\n" +
+                raw.substring(cut + 3).replaceFirstChar { it.titlecase(java.util.Locale.getDefault()) }
+    return android.text.SpannableString(text).apply {
+        val at = text.indexOf('⌂')
+        if (at >= 0) {
+            val s = (16 * dp).toInt()
+            setSpan(
+                android.text.style.ImageSpan(
+                    symbol("home", 0xB3FFFFFF.toInt(), 16f).apply { setBounds(0, 0, s, s) },
+                    if (android.os.Build.VERSION.SDK_INT >= 29) android.text.style.DynamicDrawableSpan.ALIGN_CENTER
+                    else android.text.style.DynamicDrawableSpan.ALIGN_BOTTOM,
+                ),
+                at,
+                at + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE,
+            )
+        }
+    }
+}

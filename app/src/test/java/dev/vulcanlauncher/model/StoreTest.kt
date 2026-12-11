@@ -386,6 +386,16 @@ class StoreTest {
     }
 
     @Test
+    fun aGestureThatOpenedTheRemovedNowPageRestoresAsNone() {
+        val json =
+            """{"format":"vulcan-backup-2","settings":{"g_swipeRight":"now","homeButton":"now"},"home":{"items":[]}}"""
+        val (files, rejected) = readableBackupFiles(org.json.JSONObject(json)) { _, _ -> null }
+        assertEquals(emptyList<String>(), rejected)
+        assertEquals("none", files["looks"]!!["g_swipeRight"])
+        assertEquals("none", files["looks"]!!["homeButton"])
+    }
+
+    @Test
     fun settingsOnlyDesignerFileDoesNotSupplyLayoutOrDrawerData() {
         val style = org.json.JSONObject("""{"format":"vulcan-backup-2","settings":{"labels":false,"cols":"100"}}""")
         val (files, rejected) = readableBackupFiles(style) { _, _ -> error("A style has no apps") }

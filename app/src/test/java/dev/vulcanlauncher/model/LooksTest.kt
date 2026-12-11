@@ -162,9 +162,17 @@ class LooksTest {
 
     /** Only settings home reads when used skip the rebuild; a new one is rebuilt for until it's proven otherwise. */
     @Test
+    fun aRemovedNowPageActionLeavesTheLayout() {
+        // An app icon whose swipe opened the Now page keeps the icon but loses the swipe.
+        assertEquals(Item(0, 0, 0, pkg = "a"), wellFormed(Item(0, 0, 0, pkg = "a", swipe = "now")))
+        // An item that was the Now page action itself goes.
+        assertNull(wellFormed(Item(0, 0, 0, action = "now")))
+    }
+
+    @Test
     fun onlyUseTimeSettingsSkipTheRebuild() {
         val live = LOOKS.filter { it.reload == Reload.LIVE }.map { it.key }.toSet()
-        assertEquals(GESTURE_KEYS.toSet() - setOf("g_swipeUp", "g_swipeRight") + setOf("homeButton", "homeFirst"), live)
+        assertEquals(GESTURE_KEYS.toSet() - setOf("g_swipeUp") + setOf("homeButton", "homeFirst"), live)
     }
 
     private companion object {

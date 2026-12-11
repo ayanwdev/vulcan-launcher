@@ -22,7 +22,7 @@
 - [Import from Nova, Lawnchair, or Octopi](https://vulcanlauncher.dev/migrate): Step-by-step migration guide and full matrix of what transfers vs what stays behind.
 - [Download & Verify APK](https://vulcanlauncher.dev/download): F-Droid, Obtainium, and direct APK download with signing-key fingerprint and `aapt2` verification.
 - [Release Changelog](https://vulcanlauncher.dev/changelog): Complete version history across 32+ releases.
-- [Full Feature Guide](https://vulcanlauncher.dev/guide): Installing, layouts, app drawer, smart search, gestures, looks, badges, Now page, JSON backups, AI-assisted layouts, and known limitations.
+- [Full Feature Guide](https://vulcanlauncher.dev/guide): Installing, layouts, app drawer, smart search, gestures, looks, badges, JSON backups, AI-assisted layouts, and known limitations.
 - [Privacy & Permissions](https://vulcanlauncher.dev/permissions): Every Android permission Vulcan can request, when each is asked, and how to verify zero internet permission with `aapt2`.
 - [Launcher Benchmark](https://vulcanlauncher.dev/benchmark): Galaxy S23 cold-start, RAM, and scroll-jank comparison plus v0.34–v0.35.2 release-over-release metrics.
 - [Vulcan Designer](https://vulcanlauncher.dev/design/): Interactive offline browser tool to customize looks, grids, dock, and colors, export JSON backups, or copy offline import links.

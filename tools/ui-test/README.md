@@ -48,7 +48,7 @@ Per state the harness:
    testbed layout, plus per-setting `CONTEXT` overrides where the value only shows under some other
    setting, e.g. dock shadow needs a dock background);
 3. cold-starts `MainActivity` and checks the process is alive;
-4. runs a **probe** — `home`, `drawer`, `menu`, `settings`, `folder`, `popup`, `now`, `midswipe`,
+4. runs a **probe** — `home`, `drawer`, `menu`, `settings`, `folder`, `popup`, `midswipe`,
    `page2`, `infinite`, `search`, `pullsearch`, `remember`, `launch`, `homekey`, `drag`, `dragwiggle`
    (see `PROBES` in `harness.py`). Taps find their target by text via `uiautomator dump`; gestures use
    `input swipe` / `input motionevent` / `input draganddrop`;
@@ -90,5 +90,3 @@ Crashes are flagged in each tile's label; tiles whose probe missed show the scre
 - Mechanics verified on device: pref injection, cold start, screenshots, text taps, long-press,
   drag-and-drop.
 - `glance` and `subgrid` states have been run (see `out/sweep1/results.jsonl`); the full sweep has not.
-- Candidate finding from the dry runs: with `glance` on, the home glance clock/date stays visible
-  behind the Now page's translucent panel, doubling the time and date text (clean with `glance` off).

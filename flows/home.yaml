@@ -1,6 +1,5 @@
-# Home screen comes up with its dock and search bar.
+# Home screen comes up with its dock.
 appId: dev.vulcanlauncher
 ---
 - runFlow: common/start.yaml
-- assertVisible: "Search"
 - assertVisible: "Phone"

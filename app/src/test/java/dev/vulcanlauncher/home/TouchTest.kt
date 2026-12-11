@@ -242,8 +242,8 @@ class TouchTest {
     }
 
     @Test
-    fun issue114_aSwipeUpFromTheSearchBarIsOnePull() {
-        // The bar is not an item: one claimant pulls, once, and ends once (bdd19a1 had the bar pull a second time).
+    fun issue114_aSwipeUpFromTheBottomOfHomeIsOnePull() {
+        // The bottom of home is not an item: one claimant pulls, once, and ends once (bdd19a1 had it pull twice).
         assertEquals("drawer pull", swipe(500f, 1800f, 0f, -700f))
         assertEquals(1, home.pulls.count { it.second })
         assertEquals(listOf("pullEnd"), home.did)

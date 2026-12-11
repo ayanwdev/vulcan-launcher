@@ -9,12 +9,11 @@
 <li><b>Gestures:</b> swipe, double-tap, pinch, or swipe and rotate with two fingers to open apps, notifications, the drawer and other actions. Give individual app icons a swipe-up action.</li>
 <li><b>Your style:</b> icon packs, themed icons on Android 13+, icon shapes, custom labels and icons, folder styles and previews, app launch animations, colours and scheduled night mode.</li>
 <li><b>Notification badges:</b> optional dots, counts or the notification's own picture on app icons.</li>
-<li><b>Now page:</b> optional music controls, upcoming calendar events and favourite contacts.</li>
 <li><b>Bring your layout:</b> import apps, folders, dock, widgets and grid settings, plus your app drawer, gestures and icon shape, from a Nova, Lawnchair or Octopi backup file.</li>
 <li><b>Local backups:</b> export and restore your setup using a readable JSON file.</li>
 </ul>
 
-<p><b>Privacy and optional access</b><br>Vulcan has no internet permission or tracking SDKs. Contacts, calendar and approximate location are optional and used locally for the features you enable. Notification access is optional for badges, previews and media controls. Backups go to the destination you choose. External apps handle web and voice search when requested.</p>
+<p><b>Privacy and optional access</b><br>Vulcan has no internet permission or tracking SDKs. Contacts, calendar and approximate location are optional and used locally for the features you enable. Notification access is optional for badges, previews and the clock's now-playing line. Backups go to the destination you choose. External apps handle web and voice search when requested.</p>
 
 <p><b>Accessibility service</b><br>Vulcan uses the AccessibilityService API only for system actions you trigger through gestures or shortcuts: locking the screen, recent apps, notifications, quick settings and the power menu. It cannot retrieve screen content and does not record interactions or collect or share personal data. This access is optional and can be disabled in Android settings.</p>
 
