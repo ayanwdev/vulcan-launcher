@@ -44,6 +44,7 @@ import dev.vulcanlauncher.home.OverlayHost
 import dev.vulcanlauncher.home.PageMove
 import dev.vulcanlauncher.home.WidgetFlow
 import dev.vulcanlauncher.home.Workspace
+import dev.vulcanlauncher.home.atAGlanceView
 import dev.vulcanlauncher.home.clockView
 import dev.vulcanlauncher.home.closeOverlay
 import dev.vulcanlauncher.home.defaultLayout
@@ -61,6 +62,7 @@ import dev.vulcanlauncher.home.showWelcome
 import dev.vulcanlauncher.home.welcome
 import dev.vulcanlauncher.home.welcomeBack
 import dev.vulcanlauncher.home.welcoming
+import dev.vulcanlauncher.home.withAtAGlance
 import dev.vulcanlauncher.home.withoutFolderChild
 import dev.vulcanlauncher.icons.BadgeStyle
 import dev.vulcanlauncher.icons.IconStyle
@@ -741,6 +743,10 @@ class MainActivity : VulcanActivity() {
                 )
                 ?.let { next = next.copy(items = next.items + it.copy(action = "clock")) }
         }
+        next =
+            next.copy(
+                items = withAtAGlance(next.items, next.pages, looks.cols, looks.rows, sub, looks.on("atAGlance")),
+            )
         editLayout(redraw = false, automatic = true) { next }
         if (loadedRevision < rev) loadedRevision = rev
     }
@@ -1728,6 +1734,7 @@ class MainActivity : VulcanActivity() {
             return if (item.children.isEmpty()) widgetFlow.widgetView(item) else widgetFlow.stackView(item)
         if (item.isWidgetSlot) return widgetFlow.widgetSlotView(item)
         if (item.isClock) return clockView()
+        if (item.isAtAGlance) return atAGlanceView()
         val (label, icon) = resolve(item) ?: return null
         val key =
             if (item.folder) item.children.joinToString("|") { repo.badgeKey(it.pkg, it.user) }
@@ -1802,6 +1809,9 @@ class MainActivity : VulcanActivity() {
 
     fun removeItem(item: Item) {
         if (item !in items) return // a second tap on Remove while the menu fades
+        // It comes back on the next build while Show is on, so removing it is the same as turning Show off. Undo turns
+        // it back on (Overlays.showUndo).
+        if (item.isAtAGlance) looks["atAGlance"] = "off"
         editItems(redraw = false) { it.remove(item) }
         showUndo(item) {
             item.widgetIds.forEach(host::deleteAppWidgetId)

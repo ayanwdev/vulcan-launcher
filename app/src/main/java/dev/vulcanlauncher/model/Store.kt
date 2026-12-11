@@ -21,11 +21,14 @@ fun dockIndex(page: Int) = -1 - page
 /**
  * One thing placed on a home page, the dock or inside a folder: an app (pkg/cls/user), a widget (widgetId), a pinned
  * shortcut (pkg + shortcutId), a launcher action (action), an activity shortcut (pkg/cls + action "activity"), the
- * clock (action "clock") or a folder (children). A widget's children are the other widgets stacked with it. [w] and [h]
- * are in grid cells.
+ * clock (action "clock"), At a Glance (action "atAGlance") or a folder (children). A widget's children are the other
+ * widgets stacked with it. [w] and [h] are in grid cells.
  */
 /** [Item.action] of an imported widget's spot. */
 const val WIDGET_SLOT = "widgetSlot"
+
+/** [Item.action] of the built-in At a Glance date line. */
+const val AT_A_GLANCE = "atAGlance"
 
 data class Item(
     val page: Int,
@@ -54,8 +57,11 @@ data class Item(
     val isClock
         get() = action == "clock"
 
+    val isAtAGlance
+        get() = action == AT_A_GLANCE
+
     val isAction
-        get() = action.isNotEmpty() && action != "activity" && !isClock && !isWidgetSlot
+        get() = action.isNotEmpty() && action != "activity" && !isClock && !isAtAGlance && !isWidgetSlot
 
     /** An imported widget's spot, waiting for a new widget from provider [pkg]/[cls] (see BackupImport). */
     val isWidgetSlot
@@ -63,7 +69,7 @@ data class Item(
 
     /** Keeps its own size when moved, and never goes in the dock or a folder. */
     val isBlock
-        get() = isWidget || isClock || isWidgetSlot
+        get() = isWidget || isClock || isAtAGlance || isWidgetSlot
 
     /** A plain app icon: can be merged into folders. */
     val isApp

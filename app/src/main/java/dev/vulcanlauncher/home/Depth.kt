@@ -82,8 +82,8 @@ class Depth(private val a: MainActivity) {
         val s = 1 - 0.04f * clamped
         if (a.content.scaleX != s) a.content.scaleX = s
         if (a.content.scaleY != s) a.content.scaleY = s
-        // The big clock text would read through a translucent panel and double up with its own clock.
-        a.clocks.forEach { if (it.alpha != 1 - clamped) it.alpha = 1 - clamped }
+        // Text over the wallpaper (the clock, At a Glance) would read through a translucent panel.
+        (a.clocks + a.atAGlanceViews).forEach { if (it.alpha != 1 - clamped) it.alpha = 1 - clamped }
         if (Build.VERSION.SDK_INT < 31) return
         // [blur] false: home is fading out under the drawer, so blurring it each frame would be wasted work.
         // Quantized to whole pixels and guarded against no-op updates: avoids rebuilding the full-screen RenderEffect

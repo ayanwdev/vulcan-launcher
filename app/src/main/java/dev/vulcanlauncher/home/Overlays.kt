@@ -134,6 +134,9 @@ fun MainActivity.showUndo(item: Item, finalize: () -> Unit) {
         },
     ) {
         widgetFlow.undoWidgetIds -= ids
+        // Show off was set by removeItem; Undo brings the item back, so turn it on again (before addItem, which may
+        // place it at the first free spot).
+        if (item.isAtAGlance) looks["atAGlance"] = "on"
         // Its page may have been removed or its cells taken in the meantime: it then goes to the first free spot.
         val validPage = isDock(item.page) || item.page in 0 until pageLayout.pages
         val occupied =

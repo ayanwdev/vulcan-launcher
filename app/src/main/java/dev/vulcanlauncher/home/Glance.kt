@@ -22,7 +22,7 @@ import java.util.Locale
 // The clock: a home item showing the time, date and one line of status (the glance).
 
 /** The locale's pattern for a date skeleton ("EEEEdMMMM" is "Monday, 19 October" in English, "Montag, 19. Oktober"). */
-private fun datePattern(skeleton: String) =
+internal fun datePattern(skeleton: String) =
     android.text.format.DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
 
 /**
@@ -42,15 +42,6 @@ fun MainActivity.clockView() =
         setPadding((16 * dp).toInt(), (4 * dp).toInt(), (16 * dp).toInt(), (4 * dp).toInt())
         val color = looks.color("labelColor")
         fun TextView.look() = apply { if (looks.on("labelShadow")) setShadowLayer(4 * dp, 0f, dp, 0x66000000) }
-        val calendar = {
-            runCatching {
-                startActivity(
-                    Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_CALENDAR)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                )
-            }
-            Unit
-        }
         if (big) {
             addView(
                 TextClock(context).apply {
@@ -97,7 +88,7 @@ fun MainActivity.clockView() =
                 setTextColor(color)
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
                 look()
-                setOnClickListener { calendar() }
+                setOnClickListener { openCalendar() }
                 setOnLongClickListener(hold)
             },
             LinearLayout.LayoutParams(-2, -2),

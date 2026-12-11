@@ -282,6 +282,15 @@ val LOOKS =
             listOf(R.string.labelLines_1, R.string.labelLines_2),
         ),
         onOff(HOME, "labelShadow", R.string.set_labelShadow, true),
+        onOff(HOME, "atAGlance", R.string.set_atAGlance, true, R.string.set_atAGlance_info),
+        Choice(
+            HOME,
+            "atAGlanceFontSize",
+            R.string.set_atAGlanceFontSize,
+            "16",
+            range(8, 24),
+            shown = range(8, 24).map { "$it sp" },
+        ),
         Choice(HOME, "scrollEffect", R.string.set_scrollEffect, "simple", EFFECTS, EFFECT_NAMES),
         Choice(
             HOME,
@@ -639,8 +648,8 @@ val SECTIONS: Map<String, List<Pair<Int, List<String>>>> =
                     ),
                 R.string.sec_pages_scrolling to
                     listOf("@pages", "@defaultPage", "indicator", "scrollEffect", "wallpaperScroll", "infiniteScroll"),
-                // The At a glance widget's own settings land here. Until they do, the section has nothing to show.
-                R.string.sec_at_a_glance to emptyList(),
+                // The At a glance widget's own settings land here.
+                R.string.sec_at_a_glance to listOf("atAGlance", "atAGlanceFontSize"),
                 R.string.sec_behavior_orientation to listOf("autoAdd", "lockLayout", "orientation"),
             ),
         DOCK_GROUP to

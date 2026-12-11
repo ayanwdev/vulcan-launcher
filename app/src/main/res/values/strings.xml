@@ -24,6 +24,10 @@
     <string name="labelLines_1">Single line</string>
     <string name="labelLines_2">Two lines</string>
     <string name="set_labelShadow">Label shadow</string>
+    <!-- At a Glance -->
+    <string name="set_atAGlance">Show</string>
+    <string name="set_atAGlance_info">At a Glance: today\'s date on the home screen</string>
+    <string name="set_atAGlanceFontSize">Text size</string>
     <string name="set_scrollEffect">Transition effect</string>
     <string name="set_indicator">Page indicator</string>
     <string name="indicator_plain">Plain dots</string>
